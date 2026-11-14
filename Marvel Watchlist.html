@@ -1,0 +1,527 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Marvel Watchlist</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;800&family=Oswald:wght@500;600;700&display=swap">
+<style>
+/* Layout: sticky brand bar > list tabs > progress hero (ring + next-up) > sticky toolbar > phase sections of poster-card grids; detail dialog on top. */
+:root{
+  --bg:#0b0b10; --bg2:#12121a; --surface:#171722; --surface2:#1f1f2d; --line:#2b2b3b;
+  --fg:#f1f0f5; --muted:#9a98ad; --red:#e62429; --red2:#ff4d52; --gold:#f2b84b; --green:#3ecf8e;
+  --font-display:'Oswald','Arial Narrow',Impact,sans-serif;
+  --font-body:'Heebo','Segoe UI',Arial,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:15px;line-height:1.5;
+  padding-block:0;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  background-image:radial-gradient(1200px 500px at 85% -10%,rgba(230,36,41,.16),transparent 60%),radial-gradient(900px 500px at 0% 0%,rgba(242,184,75,.06),transparent 60%);
+  background-attachment:fixed}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--bg)}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1280px;margin:0 auto}
+.topbar{display:flex;align-items:center;gap:16px;padding-block:18px 8px;flex-wrap:wrap}
+.logo{font-family:var(--font-display);font-weight:700;letter-spacing:.06em;font-size:1.05rem;background:var(--red);color:#fff;padding:4px 14px 3px;line-height:1.2;border-radius:2px;direction:ltr}
+.brand-sub{color:var(--muted);font-size:.9rem}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-block:10px 4px}
+.tab{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:9px 18px;display:flex;align-items:center;gap:10px;transition:.2s;font-weight:500}
+.tab:hover{border-color:#44445c;transform:translateY(-1px)}
+.tab[aria-selected="true"]{background:linear-gradient(135deg,var(--red),#a3151a);border-color:transparent;color:#fff;box-shadow:0 6px 22px rgba(230,36,41,.35)}
+.tab .pct{font-family:var(--font-display);font-size:.85rem;opacity:.85;direction:ltr;background:rgba(255,255,255,.1);padding:1px 8px;border-radius:999px}
+.hero{display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:center;background:linear-gradient(135deg,var(--surface),var(--bg2));border:1px solid var(--line);border-radius:18px;padding:24px;margin-block:18px}
+.ring{position:relative;width:132px;height:132px}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .num{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--font-display);font-size:1.9rem;font-weight:600;direction:ltr}
+.hero h1{margin:0 0 2px;font-size:clamp(1.4rem,3.4vw,2rem);font-weight:800;line-height:1.2;text-wrap:balance}
+.hero .stats{color:var(--muted);margin-bottom:12px}
+.hero .stats b{color:var(--fg)}
+.bar{height:8px;background:var(--surface2);border-radius:99px;overflow:hidden}
+.bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--red),var(--gold));border-radius:99px;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.next{margin-top:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.next .lbl{font-size:.78rem;letter-spacing:.08em;color:var(--gold);font-weight:700}
+.next .ttl{font-weight:700;font-size:1.05rem}
+.btn{border:1px solid var(--line);background:var(--surface2);padding:8px 16px;border-radius:10px;font-weight:500;transition:.18s}
+.btn:hover{border-color:#50506a;background:#26263a}
+.btn.primary{background:var(--red);border-color:var(--red);color:#fff}
+.btn.primary:hover{background:var(--red2)}
+.btn.ghost{background:transparent}
+.toolbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:40;background:rgba(11,11,16,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-block:6px 12px}
+.search{flex:1 1 220px;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 14px}
+.search:focus{border-color:var(--red)}
+select{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-width:0;max-width:100%}
+.seg{display:flex;background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{background:none;border:0;padding:9px 13px;color:var(--muted);font-weight:500;transition:.15s}
+.seg button[aria-pressed="true"]{background:var(--surface2);color:#fff;box-shadow:inset 0 -2px 0 var(--red)}
+.count-line{color:var(--muted);font-size:.85rem;margin:2px 4px 10px}
+.phasenav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.phasenav a{font-size:.82rem;color:var(--muted);text-decoration:none;border:1px solid var(--line);padding:4px 12px;border-radius:99px}
+.phasenav a:hover{color:#fff;border-color:#50506a}
+section.phase{margin-block:26px 10px;scroll-margin-top:90px}
+.phase-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.phase-head h2{margin:0;font-size:1.5rem;font-weight:800}
+.phase-head .pc{color:var(--muted);font-size:.9rem;direction:ltr}
+.phase-head .bar{flex:1 1 120px;max-width:240px;height:5px}
+.note{background:linear-gradient(90deg,rgba(242,184,75,.12),rgba(242,184,75,.03));border:1px solid rgba(242,184,75,.35);border-radius:12px;padding:12px 16px;margin:4px 0 14px;font-size:.92rem;color:#e9dcc0;grid-column:1/-1;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.note .btn{padding:5px 12px;font-size:.85rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(172px,1fr));gap:16px}
+.card{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;cursor:pointer;
+  transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s,border-color .25s;text-align:start;padding:0;color:inherit}
+.card:hover{transform:translateY(-6px) scale(1.015);box-shadow:0 18px 40px rgba(0,0,0,.55);border-color:#4a4a66}
+.poster{position:relative;aspect-ratio:2/3;overflow:hidden;background:#222;isolation:isolate}
+.poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:2}
+.art{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:12px;direction:ltr;text-align:left}
+.art::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.05) 0 2px,transparent 2px 16px)}
+.art::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.65))}
+.art .big{position:absolute;right:-6px;bottom:30px;font-family:var(--font-display);font-weight:700;font-size:6.5rem;line-height:1;color:rgba(255,255,255,.1);z-index:1}
+.art .kicker{position:relative;z-index:2;font-family:var(--font-display);font-size:.7rem;letter-spacing:.18em;color:rgba(255,255,255,.75)}
+.art .en{position:relative;z-index:2;font-family:var(--font-display);font-weight:700;text-transform:uppercase;font-size:1.28rem;line-height:1.08;letter-spacing:.02em;text-shadow:0 2px 12px rgba(0,0,0,.6);word-break:break-word}
+.badge{position:absolute;z-index:4;top:10px;inset-inline-start:10px;font-size:.7rem;font-weight:700;padding:3px 9px;border-radius:99px;background:rgba(0,0,0,.65);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.18)}
+.badge.soon{background:rgba(242,184,75,.9);color:#1a1405;border-color:transparent}
+.badge.nextb{background:var(--red);border-color:transparent;color:#fff;box-shadow:0 0 0 4px rgba(230,36,41,.25)}
+.check{position:absolute;z-index:5;top:8px;inset-inline-end:8px;width:34px;height:34px;border-radius:50%;border:2px solid rgba(255,255,255,.55);background:rgba(0,0,0,.55);display:grid;place-items:center;transition:.2s;padding:0}
+.check:hover{background:rgba(0,0,0,.8);border-color:#fff;transform:scale(1.08)}
+.check svg{width:18px;height:18px;opacity:0;transition:.2s;stroke:#fff;fill:none;stroke-width:3.2}
+.check[aria-pressed="true"]{background:var(--green);border-color:var(--green)}
+.check[aria-pressed="true"] svg{opacity:1;stroke:#04150d}
+.check:disabled{opacity:.35;cursor:not-allowed}
+.meta{padding:11px 12px 13px;display:flex;flex-direction:column;gap:4px;flex:1}
+.meta .t{font-weight:700;line-height:1.3;font-size:.95rem}
+.meta .sub{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;color:var(--muted);font-size:.78rem}
+.chip{border:1px solid var(--line);border-radius:6px;padding:0 6px;font-size:.7rem;color:var(--muted)}
+.chip.movie{color:#8ec5ff;border-color:rgba(142,197,255,.35)}
+.chip.series{color:#c9a6ff;border-color:rgba(201,166,255,.35)}
+.chip.special{color:var(--gold);border-color:rgba(242,184,75,.4)}
+.status{margin-top:auto;padding-top:6px;font-size:.75rem;font-weight:600;color:var(--muted)}
+.card.watched .poster .art,.card.watched .poster img{filter:grayscale(.85) brightness(.55)}
+.card.watched .t{color:var(--muted);text-decoration:line-through;text-decoration-color:rgba(255,255,255,.25)}
+.card.watched .status{color:var(--green)}
+.card.is-next{border-color:var(--red);box-shadow:0 0 0 1px var(--red),0 10px 34px rgba(230,36,41,.3)}
+.card.flash{animation:flash 1.4s ease}
+@keyframes flash{0%,100%{box-shadow:0 0 0 0 rgba(242,184,75,0)}30%{box-shadow:0 0 0 8px rgba(242,184,75,.7)}}
+.empty{text-align:center;color:var(--muted);padding:60px 10px;border:1px dashed var(--line);border-radius:14px}
+dialog{border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:20px;padding:0;width:min(780px,calc(100vw - 24px));max-height:calc(100vh - 32px);overflow:auto;box-shadow:0 40px 100px rgba(0,0,0,.7)}
+dialog::backdrop{background:rgba(3,3,8,.78);backdrop-filter:blur(6px)}
+dialog[open]{animation:pop .28s cubic-bezier(.2,.8,.2,1)}
+@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.97)}}
+.dlg{display:grid;grid-template-columns:240px 1fr;gap:0}
+.dlg .poster{aspect-ratio:2/3;height:100%;min-height:100%;border-radius:0}
+.dlg .body{padding:26px 26px 22px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.dlg h3{margin:0;font-size:1.7rem;font-weight:800;line-height:1.2;text-wrap:balance}
+.dlg .en2{color:var(--muted);direction:ltr;text-align:start;font-family:var(--font-display);letter-spacing:.04em}
+.facts{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;font-size:.92rem;margin:0}
+.facts dt{color:var(--muted)}
+.facts dd{margin:0;font-weight:500}
+.dlg p{margin:0;color:#d4d2e0}
+.dlg .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:8px}
+.x{position:absolute;top:12px;inset-inline-start:12px;z-index:6;width:36px;height:36px;border-radius:50%;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.2);display:grid;place-items:center;padding:0}
+.fab{position:fixed;z-index:50;inset-inline-end:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));border-radius:99px;padding:12px 20px;box-shadow:0 10px 30px rgba(0,0,0,.6)}
+.toast{position:fixed;z-index:70;left:50%;bottom:calc(80px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:var(--surface2);border:1px solid var(--line);padding:10px 18px;border-radius:12px;opacity:0;pointer-events:none;transition:.25s}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+footer{color:var(--muted);font-size:.8rem;text-align:center;padding:40px 0 90px}
+@media (max-width:700px){
+  .hero{grid-template-columns:1fr;justify-items:center;text-align:center;padding:20px}
+  .next{justify-content:center}
+  .dlg{grid-template-columns:1fr}
+  .dlg .poster{aspect-ratio:16/9;height:auto}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:12px}
+  .toolbar select,.toolbar .seg{flex:1 1 auto}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+
+<div class="wrap" dir="rtl" lang="he" id="app">
+  <header class="topbar">
+    <span class="logo">MARVEL WATCHLIST</span>
+    <span class="brand-sub">סדרי צפייה והתקדמות אישית</span>
+  </header>
+  <nav class="tabs" role="tablist" id="tabs" aria-label="רשימות צפייה"></nav>
+  <section class="hero" id="hero"></section>
+  <div class="phasenav" id="phasenav"></div>
+  <div class="toolbar" id="toolbar">
+    <input class="search" id="q" type="search" placeholder="חיפוש לפי שם (עברית או אנגלית)" aria-label="חיפוש">
+    <div class="seg" id="typeSeg" role="group" aria-label="סוג תוכן">
+      <button data-v="all" aria-pressed="true">הכל</button>
+      <button data-v="movie" aria-pressed="false">סרטים</button>
+      <button data-v="series" aria-pressed="false">סדרות</button>
+      <button data-v="special" aria-pressed="false">ספיישלים</button>
+    </div>
+    <select id="phaseSel" aria-label="שלב"></select>
+    <select id="catSel" aria-label="קטגוריה"></select>
+    <select id="yearSel" aria-label="שנה"></select>
+    <select id="statSel" aria-label="סטטוס צפייה">
+      <option value="all">כל הסטטוסים</option>
+      <option value="todo">לא נצפו</option>
+      <option value="done">נצפו</option>
+      <option value="soon">טרם יצאו</option>
+    </select>
+    <select id="sortSel" aria-label="מיון">
+      <option value="order">סדר צפייה מקורי</option>
+      <option value="yearAsc">שנה: ישן לחדש</option>
+      <option value="yearDesc">שנה: חדש לישן</option>
+      <option value="title">שם (א-ת)</option>
+    </select>
+    <button class="btn ghost" id="resetF">נקה סינון</button>
+  </div>
+  <div class="count-line" id="countLine"></div>
+  <main id="content"></main>
+  <footer>הנתונים נשמרים בדפדפן שלך בלבד (LocalStorage). סדר הצפייה נלקח מהקבצים שהועלו.</footer>
+</div>
+
+<button class="btn primary fab" id="fab" hidden>⏭ לכותר הבא לצפייה</button>
+<div class="toast" id="toast" role="status"></div>
+<dialog id="dlg" aria-label="פרטי כותר"></dialog>
+
+<script>
+/* ============================== DATA (separate from UI) ============================== */
+/* k: movie | series | special. rel/relLabel only for titles not yet released as of Nov 2026. */
+const DATA = [
+{ id:'mcu', name:'MCU', full:'היקום הקולנועי של מארוול', hue:355, groups:[
+ { key:'p1', label:'שלב 1', items:[
+  {t:'איירון מן 1', en:'Iron Man', y:2008, k:'movie', d:'טוני סטארק, תעשיין גאון, בונה שריון נשק ונהפך לאיירון מן.'},
+  {t:'הענק הירוק', en:'The Incredible Hulk', y:2008, k:'movie', d:'ברוס באנר מנסה להימלט מהצבא ולהשתלט על ההאלק שבתוכו.'},
+  {t:'איירון מן 2', en:'Iron Man 2', y:2010, k:'movie', d:'סטארק חושף את זהותו לעולם ונאבק במתחרים ובאיבן ואנקו.'},
+  {t:'ת\'ור 1', en:'Thor', y:2011, k:'movie', d:'ת\'ור מגורש מאסגארד לכדור הארץ וחייב להוכיח שהוא ראוי לפטיש שלו.'},
+  {t:'קפטן אמריקה: הנוקם הראשון', en:'Captain America: The First Avenger', y:2011, k:'movie', d:'סטיב רוג\'רס הופך לחייל-על במלחמת העולם השנייה.'},
+  {t:'הנוקמים 1', en:'The Avengers', y:2012, k:'movie', d:'גיבורי העל מתאגדים נגד לוקי וצבא הצ\'יטאורי.'}]},
+ { key:'p2', label:'שלב 2', items:[
+  {t:'איירון מן 3', en:'Iron Man 3', y:2013, k:'movie', d:'סטארק מתמודד עם המנדרין ועם הטראומה שאחרי קרב ניו יורק.'},
+  {t:'תור: העולם האפל', en:'Thor: The Dark World', y:2013, k:'movie', d:'ת\'ור ויריביו מול האלפים האפלים והאתר.'},
+  {t:'קפטן אמריקה: חייל החורף', en:'Captain America: The Winter Soldier', y:2014, k:'movie', d:'קפטן אמריקה חושף קנוניה בתוך שילד ופוגש את חייל החורף.'},
+  {t:'שומרי הגלקסיה', en:'Guardians of the Galaxy', y:2014, k:'movie', d:'חבורת פורעי חוק בלתי צפויה מצילה את הגלקסיה.'},
+  {t:'הנוקמים: עידן אולטרון', en:'Avengers: Age of Ultron', y:2015, k:'movie', d:'הנוקמים מול אולטרון, תוכנת הגנה שיצאה משליטה.'},
+  {t:'אנטמן 1', en:'Ant-Man', y:2015, k:'movie', d:'סקוט לאנג מקבל את חליפת הצמצום ומתגייס למשימת פריצה.'}]},
+ { key:'p3', label:'שלב 3', items:[
+  {t:'קפטן אמריקה: מלחמת האזרחים', en:'Captain America: Civil War', y:2016, k:'movie', d:'הסכמי סוקוביה מפלגים את הנוקמים לשני מחנות.'},
+  {t:'דוקטור סטריינג\' 1', en:'Doctor Strange', y:2016, k:'movie', d:'מנתח מבריק לומד אמנויות מיסטיות ונעשה כוהן עליון.'},
+  {t:'שומרי הגלקסיה: חלק 2', en:'Guardians of the Galaxy Vol. 2', y:2017, k:'movie', d:'פיטר קוויל פוגש את אביו אגו.'},
+  {t:'ספיידרמן: השיבה הביתה', en:'Spider-Man: Homecoming', y:2017, k:'movie', d:'פיטר פרקר משלב לימודי תיכון עם דרך ארוכה להיות גיבור.'},
+  {t:'תור: ראגנארוק', en:'Thor: Ragnarok', y:2017, k:'movie', d:'ת\'ור נלכד בכוכב סאקאר ונאבק בהלה.'},
+  {t:'הפנתר השחור 1', en:'Black Panther', y:2018, k:'movie', d:'ט\'צ\'אלה עולה לכס המלכות של וואקנדה.'},
+  {t:'הנוקמים: מלחמת האינסוף', en:'Avengers: Infinity War', y:2018, k:'movie', d:'הנוקמים והשומרים מתייצבים מול ת\'אנוס.'},
+  {t:'אנטמן והצרעה', en:'Ant-Man and the Wasp', y:2018, k:'movie', d:'סקוט לאנג וההופ ואן דיין מחפשים את ג\'נט ואן דיין.'},
+  {t:'קפטן מארוול', en:'Captain Marvel', y:2019, k:'movie', d:'קרול דנברס מגלה את עברה ואת כוחותיה.'},
+  {t:'הנוקמים: סוף המשחק', en:'Avengers: Endgame', y:2019, k:'movie', d:'הנוקמים ששרדו מנסים להפוך את מעשיו של ת\'אנוס.'},
+  {t:'ספיידרמן: רחוק מהבית', en:'Spider-Man: Far From Home', y:2019, k:'movie', d:'פיטר פרקר יוצא לטיול באירופה ופוגש את מיסטריו.'}]},
+ { key:'p4', label:'שלב 4', items:[
+  {t:'וונדה ויז\'ן (סדרה)', en:'WandaVision', y:2021, k:'series', s:'עונה 1 · 9 פרקים', d:'וונדה וויז\'ן חיים חיי פרברים מושלמים, אך משהו אינו כשורה.'},
+  {t:'דוקטור סטריינג\' בממדי הטירוף', en:'Doctor Strange in the Multiverse of Madness', y:2022, k:'movie', d:'סטריינג\' ומפגש עם אמריקה צ\'אבס בריבוי היקומים.'},
+  {t:'אגתה לאורך כל הדרך (סדרה)', en:'Agatha All Along', y:2024, k:'series', s:'עונה 1 · 9 פרקים', d:'אגתה הרקנס יוצאת למסע בדרך המכשפות.'},
+  {t:'ויז\'ן קווסט - VisionQuest (סדרה)', en:'VisionQuest', y:2026, k:'series', s:'עונה 1 · 8 פרקים', d:'סדרת המשך שעוקבת אחרי ויז\'ן. הוקרנה באוקטובר-נובמבר 2026.'},
+  {t:'הפלקון והחייל החורף (סדרה)', en:'The Falcon and the Winter Soldier', y:2021, k:'series', s:'עונה 1 · 6 פרקים', d:'סם וילסון ובאקי בארנס מתמודדים עם המורשת של קפטן אמריקה.'},
+  {t:'האלמנה השחורה', en:'Black Widow', y:2021, k:'movie', d:'נטשה רומנוף מתעמתת עם עברה.'},
+  {t:'נצחיים', en:'Eternals', y:2021, k:'movie', d:'קבוצת יצורים בני אלמוות מגנה על האנושות.'},
+  {t:'מה אם...? עונה 1 (סדרה אופציונלי) ', en:'What If...? Season 1', y:2021, k:'series', s:'עונה 1', tag:'אופציונלי', d:'סדרת אנימציה שבוחנת מה היה קורה אילו אירועים ב-MCU התרחשו אחרת.'},
+  {t:'מה אם...? עונה 2 (סדרה)', en:'What If...? Season 2', y:2023, k:'series', s:'עונה 2', d:'המשך סדרת האנימציה של ההיסטוריות החלופיות.'},
+  {t:'מה אם...? עונה 3 (סדרה)', en:'What If...? Season 3', y:2024, k:'series', s:'עונה 3', d:'העונה השלישית והאחרונה של הסדרה.'},
+  {t:'שאנג-צ\'י ואגדת עשר הטבעות', en:'Shang-Chi and the Legend of the Ten Rings', y:2021, k:'movie', d:'שאנג-צ\'י נאלץ להתמודד עם ארגון עשר הטבעות של אביו.'},
+  {note:'*דרדוויל והמגינים מופיעים בסדר אחר כי הם עולם מופרד יש לראות את הסדרות שלהם לפני דרדוויל נולד מחדש לבקש רשימה לפני צפייה בסדרה זו.*', link:'defenders', linkLabel:'לרשימת דרדוויל והמגינים'},
+  {t:'דרדוויל: נולד מחדש עונה 1 (סדרה)', en:'Daredevil: Born Again Season 1', y:2025, k:'series', s:'עונה 1', fr:'', d:'מאט מרדוק חוזר לניו יורק, וכך גם וילסון פיסק.'},
+  {t:'דרדוויל: נולד מחדש עונה 2 ', en:'Daredevil: Born Again Season 2', y:2026, k:'series', s:'עונה 2', d:'המשך הסדרה, יצא במרץ 2026.'},
+  {t:'הוקאיי (סדרה)', en:'Hawkeye', y:2021, k:'series', s:'עונה 1 · 6 פרקים', d:'קליינט ברטון וקייט בישופ בחג המולד בניו יורק.'},
+  {t:'אקו - Echo (סדרה)', en:'Echo', y:2024, k:'series', s:'עונה 1 · 5 פרקים', d:'מאיה לופז חוזרת לעיר הולדתה ומתמודדת עם עברה.'},
+  {t:'ספיידרמן: אין דרך הביתה', en:'Spider-Man: No Way Home', y:2021, k:'movie', d:'זהותו של פיטר פרקר נחשפת ושיגור כישוף משבש את הממדים.'},
+  {t:'מון נייט (סדרה)', en:'Moon Knight', y:2022, k:'series', s:'עונה 1 · 6 פרקים', d:'סטיבן גרנט וסמכות הירח, זהויות מרובות.'},
+  {t:'מיס מארוול (סדרה)', en:'Ms. Marvel', y:2022, k:'series', s:'עונה 1 · 6 פרקים', d:'קמלה חאן מגלה את כוחותיה.'},
+  {t:'ת\'ור: אהבה ורעם', en:'Thor: Love and Thunder', y:2022, k:'movie', d:'ת\'ור יוצא למסע מול גור קוטל האלים.'},
+  {t:'אני גרוט עונה 1 (קצרים אופציונלי)', en:'I Am Groot Season 1', y:2022, k:'special', s:'עונה 1 · קצרים', tag:'אופציונלי', d:'סרטוני אנימציה קצרים על גרוט הצעיר.'},
+  {t:'אני גרוט עונה 2 (קצרים)', en:'I Am Groot Season 2', y:2023, k:'special', s:'עונה 2 · קצרים', d:'עונה שנייה של הקצרים. יצאה בספטמבר 2023.'},
+  {t:'שי-האלק: עורכת דין בשירות החוק (סדרה)', en:'She-Hulk: Attorney at Law', y:2022, k:'series', s:'עונה 1 · 9 פרקים', d:'ג\'ניפר וולטרס, עורכת דין שהפכה להאלק.'},
+  {t:'הפנתר השחור: וואקנדה לנצח', en:'Black Panther: Wakanda Forever', y:2022, k:'movie', d:'וואקנדה מתאבלת ומתמודדת עם איום חדש מהים.'},
+  {t:'שומרי הגלקסיה: ספיישל חגיגי', en:'The Guardians of the Galaxy Holiday Special', y:2022, k:'special', d:'ספיישל חג המולד של השומרים.'}]},
+ { key:'p5', label:'שלב 5', items:[
+  {t:'אנטמן והצרעה: קוונטומאניה', en:'Ant-Man and the Wasp: Quantumania', y:2023, k:'movie', d:'משפחת לאנג נשאבת לממלכה הקוונטית ופוגשת את קאנג.'},
+  {t:'לוקי עונה 1 (סדרה)', en:'Loki Season 1', y:2021, k:'series', s:'עונה 1', d:'לוקי נעצר על ידי רשות השונות הזמנית.'},
+  {t:'לוקי עונה 2 (סדרה)', en:'Loki Season 2', y:2023, k:'series', s:'עונה 2', d:'לוקי ומוביוס מנסים להציל את הציר הזמן.'},
+  {t:'שומרי הגלקסיה: חלק 3', en:'Guardians of the Galaxy Vol. 3', y:2023, k:'movie', d:'השומרים יוצאים להציל את רוקט.'},
+  {t:'פלישה סודית (סדרה)', en:'Secret Invasion', y:2023, k:'series', s:'עונה 1 · 6 פרקים', d:'ניק פיורי מתמודד עם פלישה סקרולית חשאית.'},
+  {t:'המארוולס', en:'The Marvels', y:2023, k:'movie', d:'קרול דנברס, מוניקה ראמבו וקמלה חאן מחליפות מקומות.'},
+  {note:'*לדדפול ולוולברין והאקס מן יש סרטים אחרים שצריך לראות לפני הסרט דדפול וולברין שמחבר אותם ל MCU ולאחר מכן לדומסדיי לבקש רשימה לפני צפייה בסרט זה.*', link:'xmen', linkLabel:'לרשימת אקס-מן ודדפול'},
+  {t:'דדפול ווולברין', en:'Deadpool & Wolverine', y:2024, k:'movie', d:'דדפול ווולברין יוצאים למשימה שמחברת אותם ל-MCU.'},
+  {t:'קפטן אמריקה: עולם חדש', en:'Captain America: Brave New World', y:2025, k:'movie', d:'סם וילסון נכנס לתפקיד קפטן אמריקה.'},
+  {t:'ת\'אנדרבולטס*', en:'Thunderbolts*', y:2025, k:'movie', d:'חבורת אנטי-גיבורים נתפסת במלכודת ומתגייסת למשימה.'},
+  {t:'איירון הארט (סדרה)', en:'Ironheart', y:2025, k:'series', s:'עונה 1 · 6 פרקים', d:'רירי וויליאמס, גאונה צעירה, בונה חליפה משלה.'}]},
+ { key:'p6', label:'שלב 6', items:[
+  {t:'ארבעת המופלאים: צעדים ראשונים', en:'The Fantastic Four: First Steps', y:2025, k:'movie', d:'ארבעת המופלאים נתקלים בגלקטוס.'},
+  {t:'וונדר מן - Wonder Man (סדרה)', en:'Wonder Man', y:2026, k:'series', s:'עונה 1 · 8 פרקים', d:'סימון וויליאמס, שחקן שאפתן עם כוחות על. יצאה ב-27 בינואר 2026.'},
+  {t:'ספיידרמן: יום חדש ', en:'Spider-Man: Brand New Day', y:2026, k:'movie', d:'הסרט החדש של פיטר פרקר. יצא ב-31 ביולי 2026.'},
+  {t:'הנוקמים: יום הדין - Avengers: Doomsday', en:'Avengers: Doomsday', y:2026, k:'movie', rel:'2026-12-18', relLabel:'18 בדצמבר 2026', d:'סרט הנוקמים הבא. עדיין לא יצא.'},
+  {t:'דרדוויל נולד מחדש עונה 3 ', en:'Daredevil: Born Again Season 3', y:2027, k:'series', s:'עונה 3', rel:'2027-03-01', relLabel:'מרץ 2027', d:'העונה השלישית, מתוכננת כעונה האחרונה. עדיין לא יצאה.'},
+  {t:'הנוקמים: מלחמות סודיות (Avengers: Secret Wars)', en:'Avengers: Secret Wars', y:2027, k:'movie', rel:'2027-12-17', relLabel:'17 בדצמבר 2027', d:'סרט הנוקמים הבא אחרי יום הדין. עדיין לא יצא.'},
+  {t:'אקס-מן ', en:'X-Men (MCU)', y:2028, k:'movie', rel:'2028-05-05', relLabel:'5 במאי 2028', d:'סרט אקס-מן ב-MCU. עדיין לא יצא, ללא שם רשמי.'},
+  {t:'גהוסט ריידר (Ghost Rider)', en:'Ghost Rider', y:2028, k:'movie', rel:'2028-07-28', relLabel:'28 ביולי 2028', d:'סרט גהוסט ריידר. עדיין לא יצא.'},
+  {t:'הפנתר השחור 3', en:'Black Panther 3', y:2028, k:'movie', rel:'2028-12-15', relLabel:'15 בדצמבר 2028', d:'הפנתר השחור 3. עדיין לא יצא.'}]}
+]},
+{ id:'xmen', name:'אקס-מן ודדפול', full:'אקס-מן ודדפול', hue:48, groups:[
+ { key:'all', label:'הרשימה', items:[
+  {t:'אקס-מן: ההתחלה', en:'X-Men: First Class', y:2011, k:'movie', fr:'אקס-מן', d:'צ\'רלס קסבייר ואריק לנשר בראשית המוטנטים.'},
+  {t:'אקס-מן המקור: וולברין', en:'X-Men Origins: Wolverine', y:2009, k:'movie', fr:'וולברין', d:'סיפור המקור של לוגן.'},
+  {t:'אקס-מן', en:'X-Men', y:2000, k:'movie', fr:'אקס-מן', d:'הסרט הראשון בסדרה: מוטנטים בין שלום ללחימה.'},
+  {t:'אקס-מן 2', en:'X2', y:2003, k:'movie', fr:'אקס-מן', d:'האקס-מן מול הקולונל סטריקר.'},
+  {t:'אקס-מן: המפלט האחרון', en:'X-Men: The Last Stand', y:2006, k:'movie', fr:'אקס-מן', d:'התרופה למוטנטים מפלגת את הקהילה.'},
+  {t:'וולברין', en:'The Wolverine', y:2013, k:'movie', fr:'וולברין', d:'לוגן ביפן.'},
+  {t:'אקס-מן: העתיד שהיה', en:'X-Men: Days of Future Past', y:2014, k:'movie', fr:'אקס-מן', d:'שליחת לוגן אל העבר כדי לשנות את העתיד.'},
+  {t:'אקס-מן: אפוקליפסה', en:'X-Men: Apocalypse', y:2016, k:'movie', fr:'אקס-מן', d:'האקס-מן מול המוטנט הראשון.'},
+  {t:'אקס-מן: הפניקס האפלה', en:'Dark Phoenix', y:2019, k:'movie', fr:'אקס-מן', d:'ז\'אן גריי והכוח הקוסמי.'},
+  {t:'דדפול', en:'Deadpool', y:2016, k:'movie', fr:'דדפול', d:'וייד וילסון הופך לדדפול.'},
+  {t:'דדפול 2', en:'Deadpool 2', y:2018, k:'movie', fr:'דדפול', d:'דדפול מרכיב את צוות X-Force.'},
+  {t:'המוטנטים החדשים', en:'The New Mutants', y:2020, k:'movie', fr:'אקס-מן', d:'צעירים מוטנטים במוסד סגור.'},
+  {t:'לוגאן', en:'Logan', y:2017, k:'movie', fr:'וולברין', d:'לוגן הזקן וצ\'רלס בעתיד קודר.'},
+  {t:'דדפול ו-וולברין', en:'Deadpool & Wolverine', y:2024, k:'movie', fr:'דדפול', d:'הסרט שמחבר את העולם הזה אל ה-MCU.'}]}
+]},
+{ id:'defenders', name:'דרדוויל והמגינים', full:'דרדוויל והמגינים', hue:215, groups:[
+ { key:'all', label:'הרשימה', items:[
+  {t:'דרדוויל – עונה 1', en:'Daredevil Season 1', y:2015, k:'series', s:'עונה 1', fr:'דרדוויל', d:'עורך דין עיוור, מאט מרדוק, נלחם בפשע בלילות.'},
+  {t:'ג\'סיקה ג\'ונס – עונה 1', en:'Jessica Jones Season 1', y:2015, k:'series', s:'עונה 1', fr:'ג\'סיקה ג\'ונס', d:'חוקרת פרטית בעלת כוחות מול קילגרייב.'},
+  {t:'דרדוויל – עונה 2', en:'Daredevil Season 2', y:2016, k:'series', s:'עונה 2', fr:'דרדוויל', d:'המעניש ואלקטרה נכנסים לתמונה.'},
+  {t:'לוק קייג\' – עונה 1', en:'Luke Cage Season 1', y:2016, k:'series', s:'עונה 1', fr:'לוק קייג\'', d:'לוק קייג\', בעל עור בלתי חדיר, בהארלם.'},
+  {t:'איירון פיסט – עונה 1', en:'Iron Fist Season 1', y:2017, k:'series', s:'עונה 1', fr:'איירון פיסט', d:'דני ראנד חוזר לניו יורק.'},
+  {t:'המגינים (The Defenders) – עונה 1', en:'The Defenders', y:2017, k:'series', s:'עונה 1', fr:'המגינים', d:'ארבעת הגיבורים מתאחדים.'},
+  {t:'המעניש (The Punisher) – עונה 1', en:'The Punisher Season 1', y:2017, k:'series', s:'עונה 1', fr:'המעניש', d:'פרנק קסל מחפש צדק.'},
+  {t:'ג\'סיקה ג\'ונס – עונה 2', en:'Jessica Jones Season 2', y:2018, k:'series', s:'עונה 2', fr:'ג\'סיקה ג\'ונס', d:'ג\'סיקה חוקרת את מקור כוחותיה.'},
+  {t:'לוק קייג\' – עונה 2', en:'Luke Cage Season 2', y:2018, k:'series', s:'עונה 2', fr:'לוק קייג\'', d:'לוק קייג\' מול בושמאסטר.'},
+  {t:'איירון פיסט – עונה 2', en:'Iron Fist Season 2', y:2018, k:'series', s:'עונה 2', fr:'איירון פיסט', d:'דני ראנד ומשימה חדשה.'},
+  {t:'דרדוויל – עונה 3', en:'Daredevil Season 3', y:2018, k:'series', s:'עונה 3', fr:'דרדוויל', d:'מאט מרדוק מתמודד עם פיסק.'},
+  {t:'המעניש – עונה 2', en:'The Punisher Season 2', y:2019, k:'series', s:'עונה 2', fr:'המעניש', d:'פרנק קסל ומשימה חדשה.'},
+  {t:'ג\'סיקה ג\'ונס – עונה 3', en:'Jessica Jones Season 3', y:2019, k:'series', s:'עונה 3', fr:'ג\'סיקה ג\'ונס', d:'העונה האחרונה של ג\'סיקה ג\'ונס.'},
+  {t:'דרדוויל נולד מחדש עונות 1 2 3', en:'Daredevil: Born Again Seasons 1-3', y:2025, k:'series', s:'עונות 1–3', fr:'דרדוויל: נולד מחדש', rel:'2027-03-01', relLabel:'עונה 3 במרץ 2027', partial:true, d:'שתי עונות כבר יצאו (2025 ו-2026). עונה 3 עדיין לא יצאה.'}]}
+]}
+];
+const TYPE_LABEL = {movie:'סרט', series:'סדרת טלוויזיה', special:'ספיישל / קצרים'};
+const STORE_PREFIX = 'mwl:v1:';
+
+/* ============================== STATE & STORAGE ============================== */
+const mem = {};
+const store = {
+  get(k){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : []; }catch(e){ return mem[k] || []; } },
+  set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} mem[k] = v; }
+};
+const NOW = new Date();
+const state = { list:'mcu', q:'', type:'all', year:'all', phase:'all', cat:'all', stat:'all', sort:'order' };
+const watched = {};
+DATA.forEach(l => { watched[l.id] = new Set(store.get(STORE_PREFIX + l.id)); });
+
+/* Flatten each list once: assigns permanent order index + stable id; notes carry no id. */
+DATA.forEach(l => {
+  let n = 0;
+  l.flat = [];
+  l.groups.forEach(g => g.items.forEach(it => {
+    it.group = g.key; it.groupLabel = g.label;
+    if(it.note){ it.isNote = true; l.flat.push(it); return; }
+    it.n = ++n; it.uid = l.id + ':' + it.n;
+    it.unreleased = !!(it.rel && new Date(it.rel) > NOW);
+    l.flat.push(it);
+  }));
+  l.titles = l.flat.filter(x => !x.isNote);
+});
+const $ = s => document.querySelector(s);
+const cur = () => DATA.find(l => l.id === state.list);
+const isDone = it => watched[state.list].has(it.uid);
+function save(){ store.set(STORE_PREFIX + state.list, [...watched[state.list]]); }
+
+/* ============================== POSTER ART ============================== */
+function hash(s){ let h = 0; for(let i=0;i<s.length;i++) h = (h*31 + s.charCodeAt(i)) >>> 0; return h; }
+function posterHTML(it, list){
+  const h = (hash(it.en || it.t) % 360);
+  const base = (list.hue + (hash(it.en) % 70) - 35 + 360) % 360;
+  const c1 = `hsl(${base} 70% 30%)`, c2 = `hsl(${(base+40)%360} 75% 12%)`;
+  const img = it.poster ? `<img src="${it.poster}" alt="" loading="lazy" onerror="this.remove()">` : '';
+  return `<div class="poster" style="background:linear-gradient(155deg,${c1},${c2})">
+    <div class="art"><span class="big">${it.n}</span><span class="kicker">${it.y}</span><span class="en">${esc(it.en)}</span></div>${img}</div>`;
+}
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+/* ============================== COMPUTED ============================== */
+function nextUp(list){ return list.titles.find(it => !it.unreleased && !watched[list.id].has(it.uid)); }
+function stats(list, items){ const arr = items || list.titles; const done = arr.filter(i => watched[list.id].has(i.uid)).length; return {done, total:arr.length, pct: arr.length ? Math.round(done/arr.length*100) : 0}; }
+function titleOf(it){ return it.t.trim(); }
+function statusText(it){
+  if(isDone(it)) return '✓ נצפה';
+  if(it.unreleased) return 'טרם יצא · ' + it.relLabel;
+  return it === nextUp(cur()) ? 'הבא לצפייה' : 'לא נצפה';
+}
+
+/* ============================== RENDER ============================== */
+function renderTabs(){
+  $('#tabs').innerHTML = DATA.map(l => {
+    const s = stats(l);
+    return `<button class="tab" role="tab" data-id="${l.id}" aria-selected="${l.id===state.list}"><span>${esc(l.name)}</span><span class="pct">${s.pct}%</span></button>`;
+  }).join('');
+}
+function renderHero(){
+  const l = cur(), s = stats(l), nx = nextUp(l), C = 2*Math.PI*54;
+  const unrel = l.titles.filter(i => i.unreleased).length;
+  $('#hero').innerHTML = `
+    <div class="ring"><svg viewBox="0 0 132 132"><circle cx="66" cy="66" r="54" fill="none" stroke="var(--surface2)" stroke-width="12"/>
+      <circle cx="66" cy="66" r="54" fill="none" stroke="url(#g)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-s.pct/100)}" style="transition:stroke-dashoffset .6s"/>
+      <defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#e62429"/><stop offset="1" stop-color="#f2b84b"/></linearGradient></defs></svg>
+      <div class="num">${s.pct}%</div></div>
+    <div>
+      <h1>${esc(l.full)}</h1>
+      <div class="stats"><b>${s.done}</b> נצפו מתוך <b>${s.total}</b> · נותרו <b>${s.total - s.done}</b>${unrel ? ` · מהם ${unrel} שטרם יצאו` : ''}</div>
+      <div class="bar"><i style="width:${s.pct}%"></i></div>
+      <div class="next">${nx
+        ? `<span class="lbl">הבא לצפייה</span><span class="ttl">${esc(titleOf(nx))}</span><button class="btn primary" id="goNext">קח אותי לשם</button><button class="btn" id="markNext">סמן כנצפה</button>`
+        : `<span class="ttl">${s.done === s.total ? '🎉 סיימת את כל הרשימה!' : 'צפית בכל מה שיצא עד היום. נותרו רק כותרים שטרם שודרו.'}</span>`}</div>
+    </div>`;
+  $('#fab').hidden = !nx;
+}
+function passes(it){
+  const l = cur();
+  if(state.type !== 'all' && it.k !== state.type) return false;
+  if(state.year !== 'all' && String(it.y) !== state.year) return false;
+  if(state.phase !== 'all' && it.group !== state.phase) return false;
+  if(state.cat !== 'all' && it.fr !== state.cat) return false;
+  if(state.stat === 'todo' && (isDone(it) || it.unreleased)) return false;
+  if(state.stat === 'done' && !isDone(it)) return false;
+  if(state.stat === 'soon' && !it.unreleased) return false;
+  if(state.q){
+    const q = state.q.toLowerCase();
+    if(!(it.t.toLowerCase().includes(q) || it.en.toLowerCase().includes(q))) return false;
+  }
+  return true;
+}
+function cardHTML(it, nx){
+  const l = cur(), done = isDone(it), isNext = it === nx;
+  const badge = it.unreleased ? `<span class="badge soon">${esc(it.relLabel)}</span>` : (isNext && !done ? `<span class="badge nextb">הבא</span>` : '');
+  return `<article class="card ${done?'watched':''} ${isNext && !done ?'is-next':''}" tabindex="0" role="button" data-uid="${it.uid}" aria-label="${esc(titleOf(it))}">
+    ${posterHTML(it, l)}${badge}
+    <button class="check" data-check="${it.uid}" aria-pressed="${done}" aria-label="${done?'בטל סימון נצפה':'סמן כנצפה'}" ${it.unreleased?'disabled title="טרם יצא"':''}><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg></button>
+    <div class="meta"><div class="t">${esc(titleOf(it))}</div>
+      <div class="sub"><span>${it.y}</span><span class="chip ${it.k}">${TYPE_LABEL[it.k].split(' ')[0]}</span>${it.s?`<span>${esc(it.s)}</span>`:''}${it.tag?`<span class="chip">${esc(it.tag)}</span>`:''}</div>
+      <div class="status">${statusText(it)}</div></div></article>`;
+}
+function renderFilters(){
+  const l = cur();
+  const years = [...new Set(l.titles.map(i => i.y))].sort((a,b)=>a-b);
+  $('#yearSel').innerHTML = '<option value="all">כל השנים</option>' + years.map(y => `<option value="${y}">${y}</option>`).join('');
+  $('#yearSel').value = state.year;
+  const multi = l.groups.length > 1;
+  $('#phaseSel').hidden = !multi;
+  $('#phaseSel').innerHTML = '<option value="all">כל השלבים</option>' + l.groups.map(g => `<option value="${g.key}">${esc(g.label)}</option>`).join('');
+  $('#phaseSel').value = state.phase;
+  const cats = [...new Set(l.titles.map(i => i.fr).filter(Boolean))];
+  $('#catSel').hidden = cats.length < 2;
+  $('#catSel').innerHTML = '<option value="all">כל הקטגוריות</option>' + cats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+  $('#catSel').value = state.cat;
+  $('#sortSel').value = state.sort;
+  $('#statSel').value = state.stat;
+  $('#q').value = state.q;
+  document.querySelectorAll('#typeSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === state.type));
+  $('#phasenav').innerHTML = multi ? l.groups.map(g => `<a href="#" data-jump="${g.key}">${esc(g.label)} <span style="opacity:.6">${stats(l, l.titles.filter(i=>i.group===g.key)).done}/${l.titles.filter(i=>i.group===g.key).length}</span></a>`).join('') : '';
+}
+function renderContent(){
+  const l = cur(), nx = nextUp(l);
+  const filtering = state.q || state.type!=='all' || state.year!=='all' || state.phase!=='all' || state.cat!=='all' || state.stat!=='all';
+  const visible = l.titles.filter(passes);
+  $('#countLine').textContent = `מוצגים ${visible.length} מתוך ${l.titles.length} כותרים` + (state.sort !== 'order' ? ' · מיון זמני, סדר הצפייה המקורי לא השתנה' : '');
+  const out = $('#content');
+  if(!visible.length){ out.innerHTML = '<div class="empty">לא נמצאו כותרים שמתאימים לסינון.</div>'; return; }
+  if(state.sort !== 'order'){
+    const arr = [...visible];
+    if(state.sort==='yearAsc') arr.sort((a,b)=>a.y-b.y || a.n-b.n);
+    if(state.sort==='yearDesc') arr.sort((a,b)=>b.y-a.y || a.n-b.n);
+    if(state.sort==='title') arr.sort((a,b)=>a.en.localeCompare(b.en));
+    out.innerHTML = `<div class="grid">${arr.map(i => cardHTML(i, nx)).join('')}</div>`;
+    return;
+  }
+  const vis = new Set(visible.map(i => i.uid));
+  out.innerHTML = l.groups.map(g => {
+    const items = g.items.filter(i => i.isNote ? !filtering : vis.has(i.uid));
+    if(!items.some(i => !i.isNote)) return '';
+    const all = l.titles.filter(i => i.group === g.key), s = stats(l, all);
+    const body = items.map(i => i.isNote
+      ? `<div class="note"><span>${esc(i.note)}</span>${i.link?`<button class="btn" data-switch="${i.link}">${esc(i.linkLabel)} ←</button>`:''}</div>`
+      : cardHTML(i, nx)).join('');
+    return `<section class="phase" id="ph-${g.key}"><div class="phase-head"><h2>${esc(g.label)}</h2><span class="pc">${s.done}/${s.total}</span><div class="bar"><i style="width:${s.pct}%"></i></div></div><div class="grid">${body}</div></section>`;
+  }).join('');
+}
+function renderAll(){ renderTabs(); renderHero(); renderFilters(); renderContent(); }
+
+/* ============================== ACTIONS ============================== */
+function toast(msg){ const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.h); toast.h = setTimeout(()=>t.classList.remove('show'), 1800); }
+function toggle(uid, force){
+  const l = cur(), it = l.titles.find(i => i.uid === uid);
+  if(!it || it.unreleased) return;
+  const set = watched[l.id];
+  const on = force !== undefined ? force : !set.has(uid);
+  on ? set.add(uid) : set.delete(uid);
+  save(); renderAll();
+  toast(on ? 'סומן כנצפה: ' + titleOf(it) : 'הסימון בוטל: ' + titleOf(it));
+}
+function goNext(){
+  const l = cur(), nx = nextUp(l); if(!nx) return;
+  if(document.querySelector('dialog[open]')) $('#dlg').close();
+  const hidden = !passes(nx) || state.sort !== 'order';
+  if(hidden){ Object.assign(state, {q:'',type:'all',year:'all',phase:'all',cat:'all',stat:'all',sort:'order'}); renderAll(); }
+  requestAnimationFrame(() => {
+    const el = document.querySelector(`[data-uid="${nx.uid}"]`);
+    if(el){ el.scrollIntoView({behavior:'smooth', block:'center'}); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
+  });
+}
+function openDlg(uid){
+  const l = cur(), it = l.titles.find(i => i.uid === uid); if(!it) return;
+  const done = isDone(it), idx = it.n;
+  const prev = l.titles[idx-2], next = l.titles[idx];
+  $('#dlg').innerHTML = `<div style="position:relative"><button class="x btn" data-close aria-label="סגירה">✕</button>
+    <div class="dlg">${posterHTML(it, l)}
+      <div class="body"><div class="en2">${esc(it.en)}</div><h3>${esc(titleOf(it))}</h3>
+        <dl class="facts">
+          <dt>סוג</dt><dd>${TYPE_LABEL[it.k]}</dd>
+          <dt>שנה</dt><dd>${it.y}</dd>
+          ${it.s?`<dt>עונות</dt><dd>${esc(it.s)}</dd>`:''}
+          <dt>${esc(l.groups.length>1?'שלב':'קבוצה')}</dt><dd>${esc(it.groupLabel)}${it.fr?' · '+esc(it.fr):''}</dd>
+          <dt>מקום ברשימה</dt><dd>${idx} מתוך ${l.titles.length}</dd>
+          ${it.tag?`<dt>הערה</dt><dd>${esc(it.tag)}</dd>`:''}
+          <dt>סטטוס</dt><dd>${it.unreleased?'טרם יצא · '+esc(it.relLabel):(done?'נצפה':'לא נצפה')}</dd>
+        </dl>
+        <p>${esc(it.d || 'אין מידע נוסף זמין.')}</p>
+        <div class="actions">
+          ${it.unreleased?`<button class="btn" disabled>טרם יצא, אי אפשר לסמן</button>`:`<button class="btn primary" data-toggle="${it.uid}">${done?'בטל סימון נצפה':'סמן כנצפה'}</button>`}
+          ${prev?`<button class="btn ghost" data-open="${prev.uid}">→ הקודם</button>`:''}
+          ${next?`<button class="btn ghost" data-open="${next.uid}">הבא ←</button>`:''}
+        </div></div></div></div>`;
+  if(!$('#dlg').open) $('#dlg').showModal();
+}
+
+/* ============================== EVENTS ============================== */
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-check],[data-id],[data-switch],[data-jump],[data-toggle],[data-open],[data-close],.card,#goNext,#markNext,#fab,#resetF');
+  if(!t) { if(e.target === $('#dlg')) $('#dlg').close(); return; }
+  if(t.dataset.check){ e.stopPropagation(); toggle(t.dataset.check); return; }
+  if(t.dataset.id){ switchList(t.dataset.id); return; }
+  if(t.dataset.switch){ switchList(t.dataset.switch); window.scrollTo({top:0,behavior:'smooth'}); return; }
+  if(t.dataset.jump){ e.preventDefault(); const el = document.getElementById('ph-'+t.dataset.jump); if(el) el.scrollIntoView({behavior:'smooth'}); return; }
+  if(t.dataset.toggle){ const uid = t.dataset.toggle; toggle(uid); openDlg(uid); return; }
+  if(t.dataset.open){ openDlg(t.dataset.open); return; }
+  if('close' in t.dataset){ $('#dlg').close(); return; }
+  if(t.id==='goNext' || t.id==='fab'){ goNext(); return; }
+  if(t.id==='markNext'){ const nx = nextUp(cur()); if(nx) toggle(nx.uid, true); return; }
+  if(t.id==='resetF'){ Object.assign(state,{q:'',type:'all',year:'all',phase:'all',cat:'all',stat:'all',sort:'order'}); renderAll(); return; }
+  if(t.classList.contains('card')){ openDlg(t.dataset.uid); }
+});
+document.addEventListener('keydown', e => {
+  if((e.key==='Enter' || e.key===' ') && e.target.classList && e.target.classList.contains('card')){ e.preventDefault(); openDlg(e.target.dataset.uid); }
+});
+$('#q').addEventListener('input', e => { state.q = e.target.value.trim(); renderContent(); });
+$('#typeSeg').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; state.type = b.dataset.v; renderFilters(); renderContent(); });
+[['#yearSel','year'],['#phaseSel','phase'],['#catSel','cat'],['#statSel','stat'],['#sortSel','sort']].forEach(([sel,key]) => {
+  $(sel).addEventListener('change', e => { state[key] = e.target.value; renderContent(); renderFilters(); });
+});
+function switchList(id){
+  state.list = id;
+  Object.assign(state,{q:'',type:'all',year:'all',phase:'all',cat:'all',stat:'all',sort:'order'});
+  try{ history.replaceState(null,'','#'+id); }catch(e){}
+  renderAll();
+}
+window.addEventListener('hashchange', () => { const id = location.hash.slice(1); if(DATA.some(l=>l.id===id) && id!==state.list) switchList(id); });
+document.documentElement.dir = 'rtl';
+const initial = location.hash.slice(1);
+if(DATA.some(l => l.id === initial)) state.list = initial;
+renderAll();
+</script>
+
+</body></html>
