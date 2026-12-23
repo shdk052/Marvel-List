@@ -140,6 +140,8 @@ dialog[open]{animation:pop .28s cubic-bezier(.2,.8,.2,1)}
 .ess-check[aria-pressed="true"]{background:var(--green);border-color:var(--green)}
 .ess-check[aria-pressed="true"] svg{opacity:1}
 .opt-badge{font-size:.7rem;font-weight:700;color:#1a1405;background:var(--gold);border-radius:99px;padding:2px 9px;white-space:nowrap}
+.must-badge{font-size:.7rem;font-weight:800;color:#fff;background:linear-gradient(135deg,var(--red),#a3151a);border-radius:99px;padding:2px 9px;white-space:nowrap;box-shadow:0 2px 10px rgba(230,36,41,.45)}
+.chip.must{color:#fff;background:linear-gradient(135deg,var(--red),#a3151a);border-color:transparent;font-weight:800}
 .fab{position:fixed;z-index:50;inset-inline-end:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));border-radius:99px;padding:12px 20px;box-shadow:0 10px 30px rgba(0,0,0,.6)}
 .toast{position:fixed;z-index:70;left:50%;bottom:calc(80px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:var(--surface2);border:1px solid var(--line);padding:10px 18px;border-radius:12px;opacity:0;pointer-events:none;transition:.25s}
 .toast.show{opacity:1;transform:translate(-50%,0)}
@@ -418,7 +420,7 @@ function cardHTML(it, nx){
     ${posterHTML(it, l)}${badge}
     <button class="check" data-check="${it.uid}" aria-pressed="${done}" aria-label="${done?'בטל סימון נצפה':'סמן כנצפה'}" ${it.unreleased?'disabled title="טרם יצא"':''}><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg></button>
     <div class="meta"><div class="t">${esc(titleOf(it))}</div>
-      <div class="sub"><span>${it.y}</span><span class="chip ${it.k}">${TYPE_LABEL[it.k].split(' ')[0]}</span>${it.s?`<span>${esc(it.s)}</span>`:''}${it.tag?`<span class="chip">${esc(it.tag)}</span>`:''}</div>
+      <div class="sub"><span>${it.y}</span><span class="chip ${it.k}">${TYPE_LABEL[it.k].split(' ')[0]}</span>${it.s?`<span>${esc(it.s)}</span>`:''}${MUST_EN.has(it.en)?'<span class="chip must">⭐ ממש חשוב</span>':''}${it.tag?`<span class="chip">${esc(it.tag)}</span>`:''}</div>
       <div class="status">${statusText(it)}</div></div></article>`;
 }
 function renderFilters(){
@@ -524,18 +526,18 @@ const ESSENTIAL = [
   {en:'Iron Man'},{en:'Thor'},{en:'Captain America: The First Avenger'},{en:'The Avengers'},
   {en:'Captain America: The Winter Soldier'},{en:'Guardians of the Galaxy'},{en:'Avengers: Age of Ultron'},
   {en:'Ant-Man'},{en:'Captain America: Civil War'},{en:'Doctor Strange'},{en:'Black Panther'},
-  {en:'Avengers: Infinity War'},{en:'Ant-Man and the Wasp'},{en:'Avengers: Endgame'},
-  {en:'Spider-Man: No Way Home', note:'הסרט שפתח את המולטיוורס'}]},
+  {en:'Avengers: Infinity War', must:true},{en:'Ant-Man and the Wasp'},{en:'Avengers: Endgame', must:true},
+  {en:'Spider-Man: No Way Home', must:true, note:'הסרט שפתח את המולטיוורס'}]},
  { label:'סדרות והמשכים חשובים', items:[
-  {en:'Loki Season 1', note:'הכי חשוב להבנת המולטיוורס וה־TVA'},
-  {en:'Loki Season 2'},
+  {en:'Loki Season 1', must:true, note:'הכי חשוב להבנת המולטיוורס וה־TVA'},
+  {en:'Loki Season 2', must:true},
   {en:'Thor: Love and Thunder', opt:true, note:'אופציונלי — להכיר את לאב, הבת החדשה של ת\'ור'},
   {en:'Shang-Chi and the Legend of the Ten Rings', note:'עשר הטבעות שולחות אות'},
   {en:'Black Panther: Wakanda Forever'},
   {en:'The Fantastic Four: First Steps', he:'4 המופלאים: צעדים ראשונים'},
   {en:'Thunderbolts*'},
-  {en:'WandaVision'},
-  {en:'Doctor Strange in the Multiverse of Madness', note:'מסביר מה זה אינקרשן'},
+  {en:'WandaVision', must:true},
+  {en:'Doctor Strange in the Multiverse of Madness', must:true, note:'מסביר מה זה אינקרשן'},
   {en:'Agatha All Along', opt:true, note:'אופציונלי אבל עדיף — חובה לפני סיקרט וורס'},
   {en:'VisionQuest', opt:true, note:'אופציונלי אבל עדיף — חובה לפני סיקרט וורס. אולטרון חוזר, וסוגר את סיפור הילדים של וונדה'}]},
  { label:'אקס־מן ודדפול — החשובים', items:[
@@ -548,6 +550,7 @@ const ESSENTIAL = [
   {en:'Deadpool 2'},
   {en:'Deadpool & Wolverine', note:'מחבר את האקס־מן והדדפול ל־MCU'}]}
 ];
+const MUST_EN = new Set(ESSENTIAL.flatMap(g => g.items.filter(i => i.must).map(i => i.en)));
 function findTitle(en){ for(const l of DATA){ const it = l.titles.find(i => i.en === en); if(it) return {list:l, it}; } return null; }
 function toggleAny(listId, uid){
   const l = DATA.find(x => x.id === listId); if(!l) return;
@@ -569,7 +572,7 @@ function renderEssential(){
       if(!f) return `<div class="ess-row"><span class="ess-num">${n}</span><div class="ess-main"><div class="ess-t">${esc(e.he || e.en)}</div></div></div>`;
       const isDone = watched[f.list.id].has(f.it.uid); if(isDone) done++;
       return `<div class="ess-row ${isDone?'done':''}"><span class="ess-num">${n}</span>
-        <div class="ess-main"><div class="ess-t">${esc(e.he || titleOf(f.it))} ${e.opt?'<span class="opt-badge">אופציונלי</span>':''}</div>
+        <div class="ess-main"><div class="ess-t">${esc(e.he || titleOf(f.it))} ${e.must?'<span class="must-badge">⭐ ממש חשוב</span>':''}${e.opt?'<span class="opt-badge">אופציונלי</span>':''}</div>
         <div class="ess-en">${esc(f.it.en)} · ${f.it.y}</div>
         ${e.note?`<div class="ess-note">${esc(e.note)}</div>`:''}</div>
         <button class="ess-check" data-essential-check="${f.list.id}|${f.it.uid}" aria-pressed="${isDone}" aria-label="${isDone?'בטל סימון נצפה':'סמן כנצפה'}"><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg></button></div>`;
@@ -578,7 +581,7 @@ function renderEssential(){
   }).join('');
   $('#essentialDlg').innerHTML = `<div style="position:relative"><button class="x btn" data-close-essential aria-label="סגירה">✕</button>
     <div class="ess-body"><h2>⭐ הרשימה החשובה לפני דומסדיי</h2>
-    <div class="ess-sub">המינימום כדי לא ללכת לאיבוד — כולל האקס־מן והדדפול החשובים. הסימונים כאן מסונכרנים עם הרשימות הראשיות ונשמרים בדפדפן.</div>
+    <div class="ess-sub">המינימום כדי לא ללכת לאיבוד — כולל האקס־מן והדדפול החשובים. הסימונים כאן מסונכרנים עם הרשימות הראשיות ונשמרים בדפדפן. תג אדום ⭐ ממש חשוב = אסור לדלג; תג זהב = אופציונלי.</div>
     <div class="ess-progress">צפית ב־${done} מתוך ${total}</div>
     <div class="bar"><i style="width:${total?Math.round(done/total*100):0}%"></i></div>
     ${groups}</div></div>`;
