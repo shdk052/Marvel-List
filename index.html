@@ -384,10 +384,16 @@ const DRIVE_LINKS = {
 function driveBtn(it, cls){ const u = DRIVE_LINKS[it.en]; return u ? `<a class="${cls||'drive-btn'}" data-drive href="${u}" target="_blank" rel="noopener">▶ צפה בדרייב</a>` : ''; }
 
 /* ============================== GOOGLE SIGN-IN (Firebase) ==============================
-   OFF until FIREBASE_CONFIG is filled with Shahar's Firebase web config.
-   Setup: create Firebase project -> Authentication -> Google provider ->
-   add authorized domain shdk052.github.io -> Firestore database -> paste config here. */
-const FIREBASE_CONFIG = null; /* <-- paste firebaseConfig object here to activate */
+   Active: project bip-bip-app, Google provider, authorized domain shdk052.github.io,
+   Firestore users/{uid} (own-uid rules). Signed-out: localStorage only, as before. */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyCMPqHqqk6WSfYWDYnP7TBIW9AsmeW2q3Q",
+  authDomain: "bip-bip-app.firebaseapp.com",
+  projectId: "bip-bip-app",
+  storageBucket: "bip-bip-app.firebasestorage.app",
+  messagingSenderId: "139154189161",
+  appId: "1:139154189161:web:cd1c7b575dceae3cd02bf8"
+};
 let cloudUser = null, cloudDb = null, cloudSaveTimer = null;
 function renderAuth(){
   const el = document.getElementById('authArea'); if(!el) return;
