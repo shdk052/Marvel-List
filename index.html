@@ -118,6 +118,28 @@ dialog[open]{animation:pop .28s cubic-bezier(.2,.8,.2,1)}
 .dlg p{margin:0;color:#d4d2e0}
 .dlg .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:8px}
 .x{position:absolute;top:12px;inset-inline-start:12px;z-index:6;width:36px;height:36px;border-radius:50%;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.2);display:grid;place-items:center;padding:0}
+.essential-btn{background:linear-gradient(135deg,var(--gold),#d98a1f);color:#1a1205;border:0;border-radius:999px;padding:10px 20px;font-weight:800;box-shadow:0 8px 26px rgba(242,184,75,.35);transition:.2s}
+.essential-btn:hover{transform:translateY(-2px) scale(1.02);box-shadow:0 12px 32px rgba(242,184,75,.5)}
+.fab-essential{position:fixed;z-index:50;inset-inline-start:max(16px,env(safe-area-inset-left,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+#essentialDlg{width:min(880px,calc(100vw - 24px))}
+.ess-body{padding:28px 26px 24px}
+.ess-body h2{margin:0 0 4px;font-size:1.7rem;font-weight:800}
+.ess-sub{color:var(--muted);margin-bottom:6px}
+.ess-progress{font-weight:700;color:var(--gold);margin-bottom:14px}
+.ess-group{margin-block:20px 8px;font-size:1.15rem;font-weight:800;color:var(--gold);border-bottom:1px solid var(--line);padding-bottom:6px}
+.ess-row{display:flex;align-items:center;gap:12px;padding:9px 10px;border-radius:12px;border:1px solid transparent}
+.ess-row:hover{background:var(--surface2);border-color:var(--line)}
+.ess-row.done .ess-t{color:var(--muted);text-decoration:line-through}
+.ess-num{font-family:var(--font-display);color:var(--muted);min-width:26px;text-align:center;direction:ltr}
+.ess-main{flex:1;min-width:0}
+.ess-t{font-weight:700}
+.ess-en{color:var(--muted);font-size:.8rem;direction:ltr;text-align:start}
+.ess-note{color:var(--muted);font-size:.85rem}
+.ess-check{width:32px;height:32px;flex:0 0 auto;border-radius:50%;border:2px solid rgba(255,255,255,.4);background:transparent;display:grid;place-items:center;padding:0}
+.ess-check svg{width:17px;height:17px;opacity:0;stroke:#04150d;fill:none;stroke-width:3.2}
+.ess-check[aria-pressed="true"]{background:var(--green);border-color:var(--green)}
+.ess-check[aria-pressed="true"] svg{opacity:1}
+.opt-badge{font-size:.7rem;font-weight:700;color:#1a1405;background:var(--gold);border-radius:99px;padding:2px 9px;white-space:nowrap}
 .fab{position:fixed;z-index:50;inset-inline-end:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));border-radius:99px;padding:12px 20px;box-shadow:0 10px 30px rgba(0,0,0,.6)}
 .toast{position:fixed;z-index:70;left:50%;bottom:calc(80px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:var(--surface2);border:1px solid var(--line);padding:10px 18px;border-radius:12px;opacity:0;pointer-events:none;transition:.25s}
 .toast.show{opacity:1;transform:translate(-50%,0)}
@@ -137,6 +159,7 @@ footer{color:var(--muted);font-size:.8rem;text-align:center;padding:40px 0 90px}
   <header class="topbar">
     <span class="logo">MARVEL WATCHLIST</span>
     <span class="brand-sub">סדרי צפייה והתקדמות אישית</span>
+    <button class="essential-btn" data-open-essential>⭐ הרשימה החשובה לפני דומסדיי</button>
   </header>
   <nav class="tabs" role="tablist" id="tabs" aria-label="רשימות צפייה"></nav>
   <section class="hero" id="hero"></section>
@@ -171,9 +194,11 @@ footer{color:var(--muted);font-size:.8rem;text-align:center;padding:40px 0 90px}
   <footer>הנתונים נשמרים בדפדפן שלך בלבד (LocalStorage). סדר הצפייה נלקח מהקבצים שהועלו.</footer>
 </div>
 
+<button class="essential-btn fab-essential" data-open-essential>⭐ לפני דומסדיי</button>
 <button class="btn primary fab" id="fab" hidden>⏭ לכותר הבא לצפייה</button>
 <div class="toast" id="toast" role="status"></div>
 <dialog id="dlg" aria-label="פרטי כותר"></dialog>
+<dialog id="essentialDlg" aria-label="הרשימה החשובה לפני דומסדיי"></dialog>
 
 <script>
 /* ============================== DATA (separate from UI) ============================== */
@@ -320,7 +345,9 @@ DATA.forEach(l => {
 const $ = s => document.querySelector(s);
 const cur = () => DATA.find(l => l.id === state.list);
 const isDone = it => watched[state.list].has(it.uid);
-function save(){ store.set(STORE_PREFIX + state.list, [...watched[state.list]]); }
+function save(listId){ const id = listId || state.list; store.set(STORE_PREFIX + id, [...watched[id]]); }
+function saveActiveTab(){ try{ localStorage.setItem(STORE_PREFIX + 'activeTab', state.list); }catch(e){} }
+function loadActiveTab(){ try{ return localStorage.getItem(STORE_PREFIX + 'activeTab'); }catch(e){ return null; } }
 
 /* ============================== POSTER ART ============================== */
 function hash(s){ let h = 0; for(let i=0;i<s.length;i++) h = (h*31 + s.charCodeAt(i)) >>> 0; return h; }
@@ -449,7 +476,10 @@ function toggle(uid, force){
   const set = watched[l.id];
   const on = force !== undefined ? force : !set.has(uid);
   on ? set.add(uid) : set.delete(uid);
-  save(); renderAll();
+  save();
+  DATA.forEach(other => { if(other.id === l.id) return;
+    other.titles.filter(i => i.en === it.en).forEach(dup => { on ? watched[other.id].add(dup.uid) : watched[other.id].delete(dup.uid); save(other.id); }); });
+  renderAll();
   toast(on ? 'סומן כנצפה: ' + titleOf(it) : 'הסימון בוטל: ' + titleOf(it));
 }
 function goNext(){
@@ -487,10 +517,81 @@ function openDlg(uid){
   if(!$('#dlg').open) $('#dlg').showModal();
 }
 
+/* ============================== ESSENTIAL LIST (לפני דומסדיי) ============================== */
+/* en must match DATA titles so checkboxes sync with the main watched state. */
+const ESSENTIAL = [
+ { label:'החובה של ה־MCU', items:[
+  {en:'Iron Man'},{en:'Thor'},{en:'Captain America: The First Avenger'},{en:'The Avengers'},
+  {en:'Captain America: The Winter Soldier'},{en:'Guardians of the Galaxy'},{en:'Avengers: Age of Ultron'},
+  {en:'Ant-Man'},{en:'Captain America: Civil War'},{en:'Doctor Strange'},{en:'Black Panther'},
+  {en:'Avengers: Infinity War'},{en:'Ant-Man and the Wasp'},{en:'Avengers: Endgame'},
+  {en:'Spider-Man: No Way Home', note:'הסרט שפתח את המולטיוורס'}]},
+ { label:'סדרות והמשכים חשובים', items:[
+  {en:'Loki Season 1', note:'הכי חשוב להבנת המולטיוורס וה־TVA'},
+  {en:'Loki Season 2'},
+  {en:'Thor: Love and Thunder', opt:true, note:'אופציונלי — להכיר את לאב, הבת החדשה של ת\'ור'},
+  {en:'Shang-Chi and the Legend of the Ten Rings', note:'עשר הטבעות שולחות אות'},
+  {en:'Black Panther: Wakanda Forever'},
+  {en:'The Fantastic Four: First Steps', he:'4 המופלאים: צעדים ראשונים'},
+  {en:'Thunderbolts*'},
+  {en:'WandaVision'},
+  {en:'Doctor Strange in the Multiverse of Madness', note:'מסביר מה זה אינקרשן'},
+  {en:'Agatha All Along', opt:true, note:'אופציונלי אבל עדיף — חובה לפני סיקרט וורס'},
+  {en:'VisionQuest', opt:true, note:'אופציונלי אבל עדיף — חובה לפני סיקרט וורס. אולטרון חוזר, וסוגר את סיפור הילדים של וונדה'}]},
+ { label:'אקס־מן ודדפול — החשובים', items:[
+  {en:'X-Men', note:'ההיכרות עם המוטנטים, קסבייר ומגנטו'},
+  {en:'X2', note:'נחשב לאחד מסרטי האקס־מן הטובים'},
+  {en:'X-Men: First Class', opt:true, note:'אופציונלי — רקע לצעירים, עוזר להבין את הסרט הבא'},
+  {en:'X-Men: Days of Future Past', note:'מחבר את שני הדורות ומאפס את ציר הזמן'},
+  {en:'Logan', note:'הסיום של וולברין — חשוב לפני דדפול ווולברין'},
+  {en:'Deadpool'},
+  {en:'Deadpool 2'},
+  {en:'Deadpool & Wolverine', note:'מחבר את האקס־מן והדדפול ל־MCU'}]}
+];
+function findTitle(en){ for(const l of DATA){ const it = l.titles.find(i => i.en === en); if(it) return {list:l, it}; } return null; }
+function toggleAny(listId, uid){
+  const l = DATA.find(x => x.id === listId); if(!l) return;
+  const it = l.titles.find(i => i.uid === uid); if(!it || it.unreleased) return;
+  const on = !watched[listId].has(uid);
+  on ? watched[listId].add(uid) : watched[listId].delete(uid);
+  save(listId);
+  /* sync the same title in other lists (e.g. Deadpool & Wolverine appears twice) */
+  DATA.forEach(other => { if(other.id === listId) return;
+    other.titles.filter(i => i.en === it.en).forEach(dup => { on ? watched[other.id].add(dup.uid) : watched[other.id].delete(dup.uid); save(other.id); }); });
+  renderAll(); renderEssential();
+  toast(on ? 'סומן כנצפה: ' + titleOf(it) : 'הסימון בוטל: ' + titleOf(it));
+}
+function renderEssential(){
+  let n = 0, done = 0, total = 0;
+  const groups = ESSENTIAL.map(g => {
+    const rows = g.items.map(e => {
+      const f = findTitle(e.en); n++; total++;
+      if(!f) return `<div class="ess-row"><span class="ess-num">${n}</span><div class="ess-main"><div class="ess-t">${esc(e.he || e.en)}</div></div></div>`;
+      const isDone = watched[f.list.id].has(f.it.uid); if(isDone) done++;
+      return `<div class="ess-row ${isDone?'done':''}"><span class="ess-num">${n}</span>
+        <div class="ess-main"><div class="ess-t">${esc(e.he || titleOf(f.it))} ${e.opt?'<span class="opt-badge">אופציונלי</span>':''}</div>
+        <div class="ess-en">${esc(f.it.en)} · ${f.it.y}</div>
+        ${e.note?`<div class="ess-note">${esc(e.note)}</div>`:''}</div>
+        <button class="ess-check" data-essential-check="${f.list.id}|${f.it.uid}" aria-pressed="${isDone}" aria-label="${isDone?'בטל סימון נצפה':'סמן כנצפה'}"><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg></button></div>`;
+    }).join('');
+    return `<div class="ess-group">${esc(g.label)}</div>${rows}`;
+  }).join('');
+  $('#essentialDlg').innerHTML = `<div style="position:relative"><button class="x btn" data-close-essential aria-label="סגירה">✕</button>
+    <div class="ess-body"><h2>⭐ הרשימה החשובה לפני דומסדיי</h2>
+    <div class="ess-sub">המינימום כדי לא ללכת לאיבוד — כולל האקס־מן והדדפול החשובים. הסימונים כאן מסונכרנים עם הרשימות הראשיות ונשמרים בדפדפן.</div>
+    <div class="ess-progress">צפית ב־${done} מתוך ${total}</div>
+    <div class="bar"><i style="width:${total?Math.round(done/total*100):0}%"></i></div>
+    ${groups}</div></div>`;
+}
+function openEssential(){ renderEssential(); if(!$('#essentialDlg').open) $('#essentialDlg').showModal(); }
+
 /* ============================== EVENTS ============================== */
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-check],[data-id],[data-switch],[data-jump],[data-toggle],[data-open],[data-close],.card,#goNext,#markNext,#fab,#resetF');
-  if(!t) { if(e.target === $('#dlg')) $('#dlg').close(); return; }
+  const t = e.target.closest('[data-check],[data-id],[data-switch],[data-jump],[data-toggle],[data-open],[data-close],[data-open-essential],[data-close-essential],[data-essential-check],.card,#goNext,#markNext,#fab,#resetF');
+  if(!t) { if(e.target === $('#dlg')) $('#dlg').close(); if(e.target === $('#essentialDlg')) $('#essentialDlg').close(); return; }
+  if(t.dataset.essentialCheck){ const [lid, uid] = t.dataset.essentialCheck.split('|'); toggleAny(lid, uid); return; }
+  if('openEssential' in t.dataset){ openEssential(); return; }
+  if('closeEssential' in t.dataset){ $('#essentialDlg').close(); return; }
   if(t.dataset.check){ e.stopPropagation(); toggle(t.dataset.check); return; }
   if(t.dataset.id){ switchList(t.dataset.id); return; }
   if(t.dataset.switch){ switchList(t.dataset.switch); window.scrollTo({top:0,behavior:'smooth'}); return; }
@@ -512,7 +613,7 @@ $('#typeSeg').addEventListener('click', e => { const b = e.target.closest('butto
   $(sel).addEventListener('change', e => { state[key] = e.target.value; renderContent(); renderFilters(); });
 });
 function switchList(id){
-  state.list = id;
+  state.list = id; saveActiveTab();
   Object.assign(state,{q:'',type:'all',year:'all',phase:'all',cat:'all',stat:'all',sort:'order'});
   try{ history.replaceState(null,'','#'+id); }catch(e){}
   renderAll();
@@ -521,6 +622,7 @@ window.addEventListener('hashchange', () => { const id = location.hash.slice(1);
 document.documentElement.dir = 'rtl';
 const initial = location.hash.slice(1);
 if(DATA.some(l => l.id === initial)) state.list = initial;
+else { const savedTab = loadActiveTab(); if(DATA.some(l => l.id === savedTab)) state.list = savedTab; }
 renderAll();
 </script>
 
