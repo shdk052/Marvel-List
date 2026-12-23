@@ -148,6 +148,16 @@ dialog[open]{animation:pop .28s cubic-bezier(.2,.8,.2,1)}
 .opt-badge{font-size:.7rem;font-weight:700;color:#1a1405;background:var(--gold);border-radius:99px;padding:2px 9px;white-space:nowrap}
 .must-badge{font-size:.7rem;font-weight:800;color:#fff;background:linear-gradient(135deg,var(--red),#a3151a);border-radius:99px;padding:2px 9px;white-space:nowrap;box-shadow:0 2px 10px rgba(230,36,41,.45)}
 .chip.must{color:#fff;background:linear-gradient(135deg,var(--red),#a3151a);border-color:transparent;font-weight:800}
+.drive-btn{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:6px 12px;border-radius:99px;background:linear-gradient(135deg,#1a73e8,#1557b0);color:#fff!important;text-decoration:none;font-size:.8rem;font-weight:700;align-self:flex-start;transition:.18s}
+.drive-btn:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(26,115,232,.45)}
+.drive-link{color:#8ec5ff;text-decoration:none;font-size:.82rem;font-weight:700;white-space:nowrap}
+.drive-link:hover{text-decoration:underline}
+.auth-area{display:flex;align-items:center;gap:10px;margin-inline-start:auto}
+.auth-btn{display:inline-flex;align-items:center;gap:8px;background:#fff;color:#1f1f1f;border:0;border-radius:99px;padding:9px 18px;font-weight:700;transition:.18s}
+.auth-btn:hover{transform:translateY(-1px);box-shadow:0 8px 22px rgba(255,255,255,.18)}
+.auth-user{display:flex;align-items:center;gap:8px;font-weight:600}
+.auth-user img{width:32px;height:32px;border-radius:50%;border:2px solid var(--gold)}
+.auth-out{background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:99px;padding:6px 14px;font-size:.85rem}
 .fab{position:fixed;z-index:50;inset-inline-end:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));border-radius:99px;padding:12px 20px;box-shadow:0 10px 30px rgba(0,0,0,.6)}
 .toast{position:fixed;z-index:70;left:50%;bottom:calc(80px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:var(--surface2);border:1px solid var(--line);padding:10px 18px;border-radius:12px;opacity:0;pointer-events:none;transition:.25s}
 .toast.show{opacity:1;transform:translate(-50%,0)}
@@ -171,6 +181,7 @@ footer{color:var(--muted);font-size:.8rem;text-align:center;padding:40px 0 90px}
     <span class="logo">MARVEL WATCHLIST</span>
     <span class="brand-sub">סדרי צפייה והתקדמות אישית</span>
     <button class="essential-btn" data-open-essential>⭐ הרשימה החשובה לפני דומסדיי</button>
+    <span class="auth-area" id="authArea"></span>
   </header>
   <nav class="tabs" role="tablist" id="tabs" aria-label="רשימות צפייה"></nav>
   <section class="hero" id="hero"></section>
@@ -206,7 +217,7 @@ footer{color:var(--muted);font-size:.8rem;text-align:center;padding:40px 0 90px}
   </div>
   <div class="count-line" id="countLine"></div>
   <main id="content"></main>
-  <footer>הנתונים נשמרים בדפדפן שלך בלבד (LocalStorage). סדר הצפייה נלקח מהקבצים שהועלו.</footer>
+  <footer>הנתונים נשמרים בדפדפן שלך (LocalStorage), ובחיבור עם חשבון Google הם מסונכרנים גם לענן. סדר הצפייה נלקח מהקבצים שהועלו.</footer>
 </div>
 
 <button class="essential-btn fab-essential" data-open-essential>⭐ לפני דומסדיי</button>
@@ -333,6 +344,107 @@ const DATA = [
 const TYPE_LABEL = {movie:'סרט', series:'סדרת טלוויזיה', special:'ספיישל / קצרים'};
 const STORE_PREFIX = 'mwl:v1:';
 
+/* Drive links matched from Shahar's Google Drive (webViewLink as returned by Drive). Key = English title in DATA. */
+const DRIVE_LINKS = {
+ 'Iron Man':'https://drive.google.com/file/d/0BxdacDAQkGT4Z0phNXVaeFl3d0E/view?usp=drivesdk&resourcekey=0--mShQaODrd0akcAdvau0Bw',
+ 'The Incredible Hulk':'https://drive.google.com/file/d/1x79mJ5sRkyGopkT9j9VFBFbiKMMLqXaM/view?usp=drivesdk',
+ 'Iron Man 2':'https://drive.google.com/file/d/0BxdacDAQkGT4dGNZZkRrVHE1dVU/view?usp=drivesdk&resourcekey=0-TAyR6XBBLo5ku-ZZecZiuQ',
+ 'Iron Man 3':'https://drive.google.com/file/d/1DloU7l1f-g72mfAScxYL_fGdsV1XcNvO/view?usp=drivesdk',
+ 'Thor':'https://drive.google.com/file/d/1k0HIp1C-yxKZdfg2QyHoOXnGd6zb0st7/view?usp=drivesdk',
+ 'Thor: The Dark World':'https://drive.google.com/file/d/1W_NzsKw2ZtIrWNKtCuhqy58K0ejcM85v/view?usp=drivesdk',
+ 'Thor: Love and Thunder':'https://drive.google.com/file/d/1-pjolz9nk3P1bDXNhBxi-dwwB3oHtRt2/view?usp=drivesdk',
+ 'Captain America: The First Avenger':'https://drive.google.com/file/d/1Q3RcDnuRq42aL__yT74WDw77M8ud042C/view?usp=drivesdk',
+ 'Captain America: The Winter Soldier':'https://drive.google.com/file/d/1jZ3EDARrPx3At9NUinaAGTqn_Ddiz3gL/view?usp=drivesdk',
+ 'Captain America: Civil War':'https://drive.google.com/file/d/137HeiBZGwrxx3Ed6NMZZ1xJU5G6rbMkG/view?usp=drivesdk',
+ 'The Avengers':'https://drive.google.com/file/d/1PB0NenYMXzTliF76JkifCqTcwObL4m54/view?usp=drivesdk',
+ 'Avengers: Age of Ultron':'https://drive.google.com/drive/folders/19uukGVgq64AzMHyvKAEEkQJ8x1leho1U',
+ 'Avengers: Infinity War':'https://drive.google.com/file/d/1GeqO3yzNhExaqlKrT4H9wWTYbTYUxDHh/view?usp=drivesdk',
+ 'Avengers: Endgame':'https://drive.google.com/file/d/1CckquKcyYCvRiY2C6m9owUwNoAgTR9g/view?usp=drivesdk',
+ 'Guardians of the Galaxy Vol. 2':'https://drive.google.com/file/d/1J9c7VZKod_7b6b5Oe-MauMUYZ7zn_WdX/view?usp=drivesdk',
+ 'Doctor Strange':'https://drive.google.com/file/d/1IL3GRsEV3H8_VQ8LGFaqIMycQ7amN1jK/view?usp=drivesdk',
+ 'Ant-Man and the Wasp':'https://drive.google.com/file/d/1dc_d0AsroUnpccK6IoZPnatYn2zZ1n7W/view?usp=drivesdk',
+ 'Ant-Man and the Wasp: Quantumania':'https://drive.google.com/file/d/1FUUSr-kRzl3bnQ-LyrTm5QHQyMa6RGvT/view?usp=drivesdk',
+ 'Captain Marvel':'https://drive.google.com/file/d/1AnPDDkLSvUO-JvO6WQyD8jQC70iqPPj0/view?usp=drivesdk',
+ 'Spider-Man: Far From Home':'https://drive.google.com/file/d/1oWCYSH6aibVCt4mWGtCyj_oRr--7TzrD/view?usp=drivesdk',
+ 'Spider-Man: No Way Home':'https://drive.google.com/file/d/1bqvI7ZRAJUIqVfGa8sdv8BVU2iyePVtd/view?usp=drivesdk',
+ 'WandaVision':'https://drive.google.com/drive/folders/1GyhBlY-bTuJby8cIR8cb036hXc_YGtRL',
+ 'Loki Season 2':'https://drive.google.com/drive/folders/19213COCliUfBh6EVHndFQxOiI1BcsVu0',
+ 'Daredevil: Born Again Season 1':'https://drive.google.com/drive/folders/1buYPiuBBgxYWRTzv1U59eexfnBWgEpA8',
+ 'X-Men':'https://drive.google.com/file/d/1OuVv421PmQ8yY5TQHySFnj3iID3FC58F/view?usp=drivesdk',
+ 'X-Men: The Last Stand':'https://drive.google.com/file/d/11PpGiZ_WalYJWxsIrR2aF-GvuFiBSgKC/view?usp=drivesdk',
+ 'X-Men Origins: Wolverine':'https://drive.google.com/file/d/165FEQF9wPESl7hvDuMPxv43r-KaGVBts/view?usp=drivesdk',
+ 'X-Men: First Class':'https://drive.google.com/file/d/1mTsNU8QsLVFNkGaW7lv_Zduze46GpjS1/view?usp=drivesdk',
+ 'The Wolverine':'https://drive.google.com/file/d/1SqNYwdzaG-ROU9ovo25KgTyyo7UdDvwb/view?usp=drivesdk',
+ 'X-Men: Days of Future Past':'https://drive.google.com/file/d/1k49I2iTd77yHF5IjAXEepCgw6dZVL6_7/view?usp=drivesdk',
+ 'X-Men: Apocalypse':'https://drive.google.com/file/d/1nanazuyc7V8TbqA_HvYGMpAWsIaS8V89/view?usp=drivesdk',
+ 'Deadpool':'https://drive.google.com/file/d/193eUJx5Gnt_jDxVwEKprV8F9M-jlYbOV/view?usp=drivesdk',
+ 'Deadpool 2':'https://drive.google.com/file/d/1ljb7aWgh3gdbDF2By-qnf4OAdiYg7ZE/view?usp=drivesdk',
+ 'Luke Cage Season 1':'https://drive.google.com/file/d/1FOutzBnpfr6wA4f05KLFg18E7edeHMRM/view?usp=drivesdk'
+};
+function driveBtn(it, cls){ const u = DRIVE_LINKS[it.en]; return u ? `<a class="${cls||'drive-btn'}" data-drive href="${u}" target="_blank" rel="noopener">▶ צפה בדרייב</a>` : ''; }
+
+/* ============================== GOOGLE SIGN-IN (Firebase) ==============================
+   OFF until FIREBASE_CONFIG is filled with Shahar's Firebase web config.
+   Setup: create Firebase project -> Authentication -> Google provider ->
+   add authorized domain shdk052.github.io -> Firestore database -> paste config here. */
+const FIREBASE_CONFIG = null; /* <-- paste firebaseConfig object here to activate */
+let cloudUser = null, cloudDb = null, cloudSaveTimer = null;
+function renderAuth(){
+  const el = document.getElementById('authArea'); if(!el) return;
+  if(cloudUser){
+    el.innerHTML = `<span class="auth-user">${cloudUser.photoURL?`<img src="${esc(cloudUser.photoURL)}" alt="">`:''}<span>${esc(cloudUser.displayName || cloudUser.email || '')}</span></span><button class="auth-out" id="signOutBtn">התנתק</button>`;
+    document.getElementById('signOutBtn').addEventListener('click', async () => { try{ const {getAuth, signOut} = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js'); await signOut(getAuth()); }catch(e){} });
+  } else {
+    el.innerHTML = `<button class="auth-btn" id="signInBtn" title="התחברות עם Google לסנכרון הנתונים בין מכשירים">G התחבר עם Google</button>`;
+    document.getElementById('signInBtn').addEventListener('click', signInGoogle);
+  }
+}
+async function signInGoogle(){
+  if(!FIREBASE_CONFIG){ toast('ההתחברות עם Google עוד לא הופעלה — צריך להשלים הגדרת Firebase'); return; }
+  try{
+    const {getAuth, GoogleAuthProvider, signInWithPopup} = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js');
+    await signInWithPopup(getAuth(), new GoogleAuthProvider());
+  }catch(e){ toast('ההתחברות נכשלה, נסה שוב'); }
+}
+function queueCloudSave(){
+  if(!cloudUser || !cloudDb) return;
+  clearTimeout(cloudSaveTimer);
+  cloudSaveTimer = setTimeout(async () => {
+    try{
+      const {doc, setDoc, serverTimestamp} = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js');
+      const data = { activeTab: state.list, updatedAt: serverTimestamp() };
+      DATA.forEach(l => data[l.id] = [...watched[l.id]]);
+      await setDoc(doc(cloudDb, 'users', cloudUser.uid), data, {merge:true});
+    }catch(e){}
+  }, 600);
+}
+async function initCloud(){
+  renderAuth();
+  if(!FIREBASE_CONFIG) return;
+  try{
+    const {initializeApp} = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js');
+    const {getAuth, onAuthStateChanged} = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js');
+    const {getFirestore, doc, getDoc} = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js');
+    const app = initializeApp(FIREBASE_CONFIG);
+    cloudDb = getFirestore(app);
+    onAuthStateChanged(getAuth(app), async user => {
+      cloudUser = user; renderAuth();
+      if(!user) return;
+      try{
+        const snap = await getDoc(doc(cloudDb, 'users', user.uid));
+        if(snap.exists()){
+          const d = snap.data();
+          DATA.forEach(l => { (d[l.id]||[]).forEach(uid => watched[l.id].add(uid)); save(l.id); });
+          renderAll();
+        }
+        queueCloudSave();
+        toast('מחובר — הנתונים מסונכרנים לענן ☁️');
+      }catch(e){}
+    });
+  }catch(e){}
+}
+
+
 /* ============================== STATE & STORAGE ============================== */
 const mem = {};
 const store = {
@@ -360,7 +472,7 @@ DATA.forEach(l => {
 const $ = s => document.querySelector(s);
 const cur = () => DATA.find(l => l.id === state.list);
 const isDone = it => watched[state.list].has(it.uid);
-function save(listId){ const id = listId || state.list; store.set(STORE_PREFIX + id, [...watched[id]]); }
+function save(listId){ const id = listId || state.list; store.set(STORE_PREFIX + id, [...watched[id]]); if(typeof queueCloudSave==='function') queueCloudSave(); }
 function saveActiveTab(){ try{ localStorage.setItem(STORE_PREFIX + 'activeTab', state.list); }catch(e){} }
 function loadActiveTab(){ try{ return localStorage.getItem(STORE_PREFIX + 'activeTab'); }catch(e){ return null; } }
 
@@ -434,7 +546,7 @@ function cardHTML(it, nx){
     <button class="check" data-check="${it.uid}" aria-pressed="${done}" aria-label="${done?'בטל סימון נצפה':'סמן כנצפה'}" ${it.unreleased?'disabled title="טרם יצא"':''}><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg></button>
     <div class="meta"><div class="t">${esc(titleOf(it))}</div>
       <div class="sub"><span>${it.y}</span><span class="chip ${it.k}">${TYPE_LABEL[it.k].split(' ')[0]}</span>${it.s?`<span>${esc(it.s)}</span>`:''}${MUST_EN.has(it.en)?'<span class="chip must">⭐ ממש חשוב</span>':''}${it.tag?`<span class="chip">${esc(it.tag)}</span>`:''}</div>
-      <div class="status">${statusText(it)}</div></div></article>`;
+      <div class="status">${statusText(it)}</div>${driveBtn(it)}</div></article>`;
 }
 function renderFilters(){
   const l = cur();
@@ -527,7 +639,7 @@ function openDlg(uid){
         <p>${esc(it.d || 'אין מידע נוסף זמין.')}</p>
         <div class="actions">
           ${it.unreleased?`<button class="btn" disabled>טרם יצא, אי אפשר לסמן</button>`:`<button class="btn primary" data-toggle="${it.uid}">${done?'בטל סימון נצפה':'סמן כנצפה'}</button>`}
-          ${prev?`<button class="btn ghost" data-open="${prev.uid}">→ הקודם</button>`:''}
+          ${driveBtn(it)}${prev?`<button class="btn ghost" data-open="${prev.uid}">→ הקודם</button>`:''}
           ${next?`<button class="btn ghost" data-open="${next.uid}">הבא ←</button>`:''}
         </div></div></div></div>`;
   if(!$('#dlg').open) $('#dlg').showModal();
@@ -588,7 +700,7 @@ function renderEssential(){
       return `<div class="ess-row ${isDone?'done':''}"><span class="ess-num">${n}</span>
         <div class="ess-main"><div class="ess-t">${esc(e.he || titleOf(f.it))} ${e.must?'<span class="must-badge">⭐ ממש חשוב</span>':''}${e.opt?'<span class="opt-badge">אופציונלי</span>':''}</div>
         <div class="ess-en">${esc(f.it.en)} · ${f.it.y}</div>
-        ${e.note?`<div class="ess-note">${esc(e.note)}</div>`:''}</div>
+        ${e.note?`<div class="ess-note">${esc(e.note)}</div>`:''}${driveBtn(f.it,'drive-link')}</div>
         <button class="ess-check" data-essential-check="${f.list.id}|${f.it.uid}" aria-pressed="${isDone}" aria-label="${isDone?'בטל סימון נצפה':'סמן כנצפה'}"><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg></button></div>`;
     }).join('');
     return `<div class="ess-group">${esc(g.label)}</div>${rows}`;
@@ -604,6 +716,7 @@ function openEssential(){ renderEssential(); if(!$('#essentialDlg').open) $('#es
 
 /* ============================== EVENTS ============================== */
 document.addEventListener('click', e => {
+  if(e.target.closest('[data-drive]')) return;
   const t = e.target.closest('[data-check],[data-id],[data-switch],[data-jump],[data-toggle],[data-open],[data-close],[data-open-essential],[data-close-essential],[data-essential-check],.card,#goNext,#markNext,#fab,#resetF');
   if(!t) { if(e.target === $('#dlg')) $('#dlg').close(); if(e.target === $('#essentialDlg')) $('#essentialDlg').close(); return; }
   if(t.dataset.essentialCheck){ const [lid, uid] = t.dataset.essentialCheck.split('|'); toggleAny(lid, uid); return; }
@@ -646,6 +759,7 @@ const initial = location.hash.slice(1);
 if(DATA.some(l => l.id === initial)) state.list = initial;
 else { const savedTab = loadActiveTab(); if(DATA.some(l => l.id === savedTab)) state.list = savedTab; }
 renderAll();
+initCloud();
 </script>
 
 </body></html>
