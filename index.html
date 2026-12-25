@@ -1,5 +1,13 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Marvel Watchlist</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0b0b10">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="מארוול">
+<link rel="apple-touch-icon" href="data:image/png;base64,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">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;800&family=Oswald:wght@500;600;700&display=swap">
@@ -786,6 +794,9 @@ else { const savedTab = loadActiveTab(); if(DATA.some(l => l.id === savedTab)) s
 renderAll();
 fetch('posters.json').then(r => r.ok ? r.json() : {}).then(d => { if(d && typeof d === 'object'){ POSTERS = d; renderAll(); } }).catch(() => {});
 initCloud();
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+}
 </script>
 
 </body></html>
