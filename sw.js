@@ -1,9 +1,8 @@
 /* Marvel Watchlist PWA service worker */
-const VERSION = 'mwl-pwa-v1';
+const VERSION = 'mwl-pwa-v2';
 const SHELL_CACHE = VERSION + '-shell';
 const RUNTIME_CACHE = VERSION + '-runtime';
-const SHELL = ['./', './index.html', './posters.json', './manifest.json',
-  './icon.svg'];
+const SHELL = ['./', './index.html', './posters.json', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(SHELL_CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
