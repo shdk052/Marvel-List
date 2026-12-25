@@ -148,9 +148,9 @@ dialog[open]{animation:pop .28s cubic-bezier(.2,.8,.2,1)}
 .opt-badge{font-size:.7rem;font-weight:700;color:#1a1405;background:var(--gold);border-radius:99px;padding:2px 9px;white-space:nowrap}
 .must-badge{font-size:.7rem;font-weight:800;color:#fff;background:linear-gradient(135deg,var(--red),#a3151a);border-radius:99px;padding:2px 9px;white-space:nowrap;box-shadow:0 2px 10px rgba(230,36,41,.45)}
 .chip.must{color:#fff;background:linear-gradient(135deg,var(--red),#a3151a);border-color:transparent;font-weight:800}
-.drive-btn{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:6px 12px;border-radius:99px;background:linear-gradient(135deg,#1a73e8,#1557b0);color:#fff!important;text-decoration:none;font-size:.8rem;font-weight:700;align-self:flex-start;transition:.18s}
-.drive-btn:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(26,115,232,.45)}
-.drive-link{color:#8ec5ff;text-decoration:none;font-size:.82rem;font-weight:700;white-space:nowrap}
+.drive-btn{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:6px 12px;border-radius:99px;background:linear-gradient(135deg,#e62429,#a3151a);color:#fff!important;text-decoration:none;font-size:.8rem;font-weight:700;align-self:flex-start;transition:.18s}
+.drive-btn:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(230,36,41,.45)}
+.drive-link{color:#ff6b6f;text-decoration:none;font-size:.82rem;font-weight:700;white-space:nowrap}
 .drive-link:hover{text-decoration:underline}
 .auth-area{display:flex;align-items:center;gap:10px;margin-inline-start:auto}
 .auth-btn{display:inline-flex;align-items:center;gap:8px;background:#fff;color:#1f1f1f;border:0;border-radius:99px;padding:9px 18px;font-weight:700;transition:.18s}
@@ -344,7 +344,7 @@ const DATA = [
 const TYPE_LABEL = {movie:'סרט', series:'סדרת טלוויזיה', special:'ספיישל / קצרים'};
 const STORE_PREFIX = 'mwl:v1:';
 
-/* Drive links matched from Shahar's Google Drive (webViewLink as returned by Drive). Key = English title in DATA. */
+/* Drive links: from Shahar's Google Drive, plus titles matched 2026-12-25 from movie.txt/series.txt he supplied. Key = English title in DATA. Luke Cage Season 2 links to episode 1. */
 const DRIVE_LINKS = {
  'Iron Man':'https://drive.google.com/file/d/0BxdacDAQkGT4Z0phNXVaeFl3d0E/view?usp=drivesdk&resourcekey=0--mShQaODrd0akcAdvau0Bw',
  'The Incredible Hulk':'https://drive.google.com/file/d/1x79mJ5sRkyGopkT9j9VFBFbiKMMLqXaM/view?usp=drivesdk',
@@ -379,7 +379,24 @@ const DRIVE_LINKS = {
  'X-Men: Apocalypse':'https://drive.google.com/file/d/1nanazuyc7V8TbqA_HvYGMpAWsIaS8V89/view?usp=drivesdk',
  'Deadpool':'https://drive.google.com/file/d/193eUJx5Gnt_jDxVwEKprV8F9M-jlYbOV/view?usp=drivesdk',
  'Deadpool 2':'https://drive.google.com/file/d/1ljb7aWgh3gdbDF2By-qnf4OAdiYg7ZE/view?usp=drivesdk',
- 'Luke Cage Season 1':'https://drive.google.com/file/d/1FOutzBnpfr6wA4f05KLFg18E7edeHMRM/view?usp=drivesdk'
+ 'Luke Cage Season 1':'https://drive.google.com/file/d/1FOutzBnpfr6wA4f05KLFg18E7edeHMRM/view?usp=drivesdk',
+ 'Ant-Man':'https://drive.google.com/file/d/1j9oNtgEv2U6xTwwJfT6P2kBjggxdWAdw/view?usp=drivesdk',
+ 'Guardians of the Galaxy':'https://drive.google.com/file/d/1rMfEBvLzCdkjKhM7H8zYDIojxFkVi8aX/view?usp=drivesdk',
+ 'Guardians of the Galaxy Vol. 3':'https://drive.google.com/file/d/1_J2EiUYEH27L203bSA8giR1HlJjDqskX/view?usp=drivesdk',
+ 'Spider-Man: Homecoming':'https://drive.google.com/file/d/14UayLByCAB0fY0K22bJ6e4Fjdi3P9D6O/view?usp=drivesdk',
+ 'Thor: Ragnarok':'https://drive.google.com/file/d/1lD-nPzQltMoFaW7HtLT6Wb961X7Ss1Ot/view?usp=drivesdk',
+ 'Black Panther':'https://drive.google.com/file/d/12szy0QIaMxkmMBrkdOF3oQqBD5d5gUBG/view?usp=drivesdk',
+ 'Black Panther: Wakanda Forever':'https://drive.google.com/file/d/1O-q4Uxprtu5HcZGHqyVKWsvv2ycQmIhz/view?usp=drivesdk',
+ 'Doctor Strange in the Multiverse of Madness':'https://drive.google.com/file/d/1Cz3Zlpjycdr4yEFbzxx4sNrUjk4Ta0NF/view?usp=drivesdk',
+ 'Shang-Chi and the Legend of the Ten Rings':'https://drive.google.com/file/d/1ov9Wxh3T70jDPQCKG9Hf8hEJHrsqGTwR/view?usp=drivesdk',
+ 'Eternals':'https://drive.google.com/file/d/1PQSlHmzSIcEWY4_vldGJ7ZUtQOGv8MKb/view',
+ 'Black Widow':'https://drive.google.com/file/d/169VTQfE7af1r_KFB3IktwTMTFznO5YRh/view?usp=drivesdk',
+ 'The Fantastic Four: First Steps':'https://drive.google.com/file/d/1w8ER-2NVPFdkYQzDmSevSvqWPZUjh3Iu/view?usp=drivesdk',
+ 'Thunderbolts*':'https://drive.google.com/file/d/1HWDej_yg9IVsKFLX1fOaa_JvdcTIojm0/view?usp=drivesdk',
+ 'Captain America: Brave New World':'https://drive.google.com/file/d/1fIRFlpomsYEuAKF8J7WqU5N8zmL1LHtF/view?usp=drivesdk',
+ 'X2':'https://drive.google.com/file/d/1ALEH5JgxI4NekzK_M1wBg0haZZA0UMlE/view?usp=drivesdk',
+ 'Deadpool & Wolverine':'https://drive.google.com/file/d/1CD58luaeUZc_fzkTssEFtR1BGFcjbxj0/view?usp=drivesdk',
+ 'Luke Cage Season 2':'https://drive.google.com/file/d/1MoeKl2pBXD4qJ6aFCJT1i5g5YbjEZb6P/view?usp=drive_web'
 };
 function driveBtn(it, cls){ const u = DRIVE_LINKS[it.en]; return u ? `<a class="${cls||'drive-btn'}" data-drive href="${u}" target="_blank" rel="noopener">▶ צפה בדרייב</a>` : ''; }
 
@@ -484,11 +501,13 @@ function loadActiveTab(){ try{ return localStorage.getItem(STORE_PREFIX + 'activ
 
 /* ============================== POSTER ART ============================== */
 function hash(s){ let h = 0; for(let i=0;i<s.length;i++) h = (h*31 + s.charCodeAt(i)) >>> 0; return h; }
+let POSTERS = {};
 function posterHTML(it, list){
   const h = (hash(it.en || it.t) % 360);
   const base = (list.hue + (hash(it.en) % 70) - 35 + 360) % 360;
   const c1 = `hsl(${base} 70% 30%)`, c2 = `hsl(${(base+40)%360} 75% 12%)`;
-  const img = it.poster ? `<img src="${it.poster}" alt="" loading="lazy" onerror="this.remove()">` : '';
+  const src = POSTERS[it.en] || it.poster;
+  const img = src ? `<img src="${esc(src)}" alt="פוסטר ${esc(it.en)}" loading="lazy" onerror="this.remove()">` : '';
   return `<div class="poster" style="background:linear-gradient(155deg,${c1},${c2})">
     <div class="art"><span class="big">${it.n}</span><span class="kicker">${it.y}</span><span class="en">${esc(it.en)}</span></div>${img}</div>`;
 }
@@ -765,6 +784,7 @@ const initial = location.hash.slice(1);
 if(DATA.some(l => l.id === initial)) state.list = initial;
 else { const savedTab = loadActiveTab(); if(DATA.some(l => l.id === savedTab)) state.list = savedTab; }
 renderAll();
+fetch('posters.json').then(r => r.ok ? r.json() : {}).then(d => { if(d && typeof d === 'object'){ POSTERS = d; renderAll(); } }).catch(() => {});
 initCloud();
 </script>
 
