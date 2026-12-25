@@ -4,7 +4,13 @@
 <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
 <link rel="shortcut icon" type="image/x-icon" href="favicon.ico">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<link rel="manifest" href="manifest.json?v=6">
+<link rel="manifest" href="manifest.json">
+<script>
+window.__deferredInstallPrompt=null;
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__deferredInstallPrompt=e;window.dispatchEvent(new Event('mwl-install-ready'));});
+window.addEventListener('appinstalled',function(){window.__deferredInstallPrompt=null;window.dispatchEvent(new Event('mwl-app-installed'));});
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});}
+</script>
 <meta name="theme-color" content="#0b0b10">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -164,8 +170,14 @@ dialog[open]{animation:pop .28s cubic-bezier(.2,.8,.2,1)}
 .drive-link{color:#ff6b6f;text-decoration:none;font-size:.82rem;font-weight:700;white-space:nowrap}
 .drive-link:hover{text-decoration:underline}
 .auth-area{display:flex;align-items:center;gap:10px;margin-inline-start:auto}
-.install-btn{display:none;background:linear-gradient(135deg,#e62429,#a3151a);color:#fff;border:0;border-radius:99px;padding:9px 18px;font-weight:800;cursor:pointer;box-shadow:0 8px 26px rgba(230,36,41,.35)}
-.install-btn.show{display:inline-flex;align-items:center;gap:8px}
+.install-btn{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,#e62429,#a3151a);color:#fff;border:0;border-radius:99px;padding:9px 18px;font-weight:800;cursor:pointer;box-shadow:0 8px 26px rgba(230,36,41,.35)}
+.install-btn.hidden{display:none!important}
+.install-modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:200;padding:16px}
+.install-modal.open{display:flex}
+.install-box{background:#171722;color:#f1f0f5;border:1px solid #2b2b3b;border-radius:16px;max-width:440px;width:100%;padding:22px;line-height:1.7}
+.install-box h2{margin:0 0 10px;font-size:20px}
+.install-box ol{margin:8px 0;padding-inline-start:22px}
+.install-box button{background:#e62429;color:#fff;border:0;border-radius:99px;padding:9px 20px;font-weight:800;cursor:pointer;margin-top:12px}
 .ios-hint{display:none;width:100%;color:var(--muted);font-size:13px}
 .ios-hint.show{display:block}
 .auth-btn{display:inline-flex;align-items:center;gap:8px;background:#fff;color:#1f1f1f;border:0;border-radius:99px;padding:9px 18px;font-weight:700;transition:.18s}
@@ -200,6 +212,17 @@ footer{color:var(--muted);font-size:.8rem;text-align:center;padding:40px 0 90px}
     <span class="auth-area" id="authArea"></span>
     <span class="ios-hint" id="iosHint">להתקנה באייפון: לחצו על כפתור השיתוף ⬆️ ואז "הוסף למסך הבית"</span>
   </header>
+  <div class="install-modal" id="installModal" role="dialog" aria-modal="true" aria-labelledby="installModalTitle">
+    <div class="install-box" dir="rtl" lang="he">
+      <h2 id="installModalTitle">📲 איך מתקינים את האפליקציה?</h2>
+      <p><b>במחשב (כרום):</b></p>
+      <ol><li>לחצו על תפריט ⋮ בפינה למעלה של כרום</li><li>בחרו "התקן את רשימת מארוול" (או "התקן אפליקציה")</li><li>אפשר גם ללחוץ על אייקון ההתקנה בשורת הכתובת, אם הוא מופיע</li></ol>
+      <p><b>בטלפון אנדרואיד:</b> תפריט ⋮ ← "התקן אפליקציה" / "הוסף למסך הבית"</p>
+      <p><b>באייפון:</b> כפתור שיתוף ⬆️ ← "הוסף למסך הבית"</p>
+      <p>האייקון שיופיע במסך הבית או במחשב יהיה הלוגו של האתר.</p>
+      <button type="button" id="installModalClose">הבנתי</button>
+    </div>
+  </div>
   <nav class="tabs" role="tablist" id="tabs" aria-label="רשימות צפייה"></nav>
   <section class="hero" id="hero"></section>
   <div class="phasenav" id="phasenav"></div>
@@ -803,38 +826,35 @@ else { const savedTab = loadActiveTab(); if(DATA.some(l => l.id === savedTab)) s
 renderAll();
 fetch('posters.json').then(r => r.ok ? r.json() : {}).then(d => { if(d && typeof d === 'object'){ POSTERS = d; renderAll(); } }).catch(() => {});
 initCloud();
-// PWA install prompt
-let deferredInstallPrompt = null;
-const installBtn = document.getElementById('installBtn');
-window.addEventListener('beforeinstallprompt', (e) => {
-  e.preventDefault();
-  deferredInstallPrompt = e;
-  if (installBtn) installBtn.classList.add('show');
-});
-if (installBtn) installBtn.addEventListener('click', async () => {
-  if (!deferredInstallPrompt) return;
-  deferredInstallPrompt.prompt();
-  try { await deferredInstallPrompt.userChoice; } catch (_) {}
-  deferredInstallPrompt = null;
-  installBtn.classList.remove('show');
-});
-window.addEventListener('appinstalled', () => {
-  deferredInstallPrompt = null;
-  if (installBtn) installBtn.classList.remove('show');
-  const hint = document.getElementById('iosHint');
-  if (hint) hint.classList.remove('show');
-});
+// PWA install: button always visible unless already installed
 (function(){
-  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const installBtn = document.getElementById('installBtn');
+  const modal = document.getElementById('installModal');
+  const closeBtn = document.getElementById('installModalClose');
   const standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-  if (isIOS && !standalone) {
-    const hint = document.getElementById('iosHint');
-    if (hint) hint.classList.add('show');
-  }
+  if (standalone && installBtn) installBtn.classList.add('hidden');
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  if (isIOS && !standalone) { const hint=document.getElementById('iosHint'); if(hint) hint.classList.add('show'); }
+  function openModal(){ if(modal) modal.classList.add('open'); }
+  function closeModal(){ if(modal) modal.classList.remove('open'); }
+  if (closeBtn) closeBtn.addEventListener('click', closeModal);
+  if (modal) modal.addEventListener('click', function(e){ if(e.target===modal) closeModal(); });
+  if (installBtn) installBtn.addEventListener('click', async function(){
+    const promptEvent = window.__deferredInstallPrompt;
+    if (promptEvent) {
+      promptEvent.prompt();
+      try { await promptEvent.userChoice; } catch(_){}
+      window.__deferredInstallPrompt = null;
+    } else {
+      openModal();
+    }
+  });
+  window.addEventListener('mwl-app-installed', function(){
+    if (installBtn) installBtn.classList.add('hidden');
+    const hint=document.getElementById('iosHint'); if(hint) hint.classList.remove('show');
+    closeModal();
+  });
 })();
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
-}
 </script>
 
 </body></html>

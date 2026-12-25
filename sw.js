@@ -1,5 +1,5 @@
 /* Marvel Watchlist PWA service worker */
-const VERSION = 'mwl-pwa-v6';
+const VERSION = 'mwl-pwa-v7';
 const SHELL_CACHE = VERSION + '-shell';
 const RUNTIME_CACHE = VERSION + '-runtime';
 const SHELL = ['./', './index.html', './posters.json', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './favicon-32.png', './favicon-16.png', './apple-touch-icon.png'];
