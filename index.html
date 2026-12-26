@@ -1,5 +1,24 @@
 <!doctype html><html lang="he"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
-<title>Marvel Watchlist</title>
+<title>רשימת מארוול — סדר צפייה MCU, אקס-מן ודדפול, דרדוויל והמגינים | Marvel Watchlist</title>
+<meta name="description" content="רשימת צפייה אישית של מארוול בעברית: סדר הצפייה המלא של ה-MCU, אקס-מן ודדפול, דרדוויל והמגינים, עם מעקב התקדמות, פוסטרים, קישורי צפייה והרשימה החשובה לפני Avengers: Doomsday.">
+<link rel="canonical" href="https://marvel-list.onrender.com/">
+<meta name="robots" content="index,follow">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="רשימת מארוול">
+<meta property="og:title" content="רשימת מארוול — סדר צפייה ומעקב התקדמות">
+<meta property="og:description" content="סדר הצפייה המלא של מארוול בעברית: MCU, אקס-מן ודדפול, דרדוויל והמגינים — עם מעקב אחרי מה שצפיתם והרשימה החשובה לפני דומסדיי.">
+<meta property="og:url" content="https://marvel-list.onrender.com/">
+<meta property="og:image" content="https://marvel-list.onrender.com/icon-512.png">
+<meta property="og:locale" content="he_IL">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="רשימת מארוול — סדר צפייה ומעקב התקדמות">
+<meta name="twitter:description" content="סדר הצפייה המלא של מארוול בעברית עם מעקב התקדמות אישי.">
+<meta name="twitter:image" content="https://marvel-list.onrender.com/icon-512.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"רשימת מארוול","alternateName":"Marvel Watchlist","url":"https://marvel-list.onrender.com/","inLanguage":"he","description":"רשימת צפייה אישית של מארוול בעברית: סדר צפייה MCU, אקס-מן ודדפול, דרדוויל והמגינים, עם מעקב התקדמות."}</script>
+<!-- Google Analytics: replace GA_MEASUREMENT_ID below with the Marvel site GA4 ID (G-...) once created. Until then analytics stays off. -->
+<script>
+(function(){var GA_MEASUREMENT_ID='G-XXXXXXXXXX';if(!/^G-[A-Z0-9]{6,}$/.test(GA_MEASUREMENT_ID)||GA_MEASUREMENT_ID==='G-XXXXXXXXXX')return;var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+GA_MEASUREMENT_ID;document.head.appendChild(s);window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}window.gtag=gtag;gtag('js',new Date());gtag('config',GA_MEASUREMENT_ID,{anonymize_ip:true});})();
+</script>
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
 <link rel="shortcut icon" type="image/x-icon" href="favicon.ico">
@@ -200,12 +219,30 @@ footer{color:var(--muted);font-size:.8rem;text-align:center;padding:40px 0 90px}
   .toolbar{display:none}
   .toolbar.open{display:flex}
 }
+
+.hamburger{display:none;margin-inline-start:auto;width:46px;height:46px;border-radius:12px;background:var(--surface);border:1px solid var(--line);padding:12px;flex-direction:column;justify-content:space-between}
+.hamburger span{display:block;height:3px;border-radius:99px;background:var(--fg);transition:.25s}
+body.menu-open .hamburger span:nth-child(1){transform:translateY(8px) rotate(45deg)}
+body.menu-open .hamburger span:nth-child(2){opacity:0}
+body.menu-open .hamburger span:nth-child(3){transform:translateY(-8px) rotate(-45deg)}
+@media (max-width:700px){
+  .topbar{gap:10px;padding-block:14px 4px}
+  .hamburger{display:flex}
+  .brand-sub{display:none}
+  .topbar .essential-btn,.topbar .install-btn,.topbar .auth-area{display:none;width:100%}
+  .tabs{display:none}
+  body.menu-open .topbar .essential-btn,body.menu-open .topbar .install-btn{display:block;text-align:center;padding:13px 18px}
+  body.menu-open .topbar .auth-area{display:flex;justify-content:center;margin-inline-start:0}
+  body.menu-open .tabs{display:flex;flex-direction:column;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px;margin-block:10px}
+  body.menu-open .tab{width:100%;justify-content:space-between;padding:13px 16px}
+}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
 </head><body>
 <div class="wrap" dir="rtl" lang="he" id="app">
   <header class="topbar">
     <span class="logo">MARVEL WATCHLIST</span>
+    <button class="hamburger" id="hamburger" type="button" aria-label="תפריט" aria-expanded="false" aria-controls="tabs"><span></span><span></span><span></span></button>
     <span class="brand-sub">סדרי צפייה והתקדמות אישית</span>
     <button class="essential-btn" data-open-essential>⭐ הרשימה החשובה לפני דומסדיי</button>
     <button class="install-btn" id="installBtn" type="button">📲 התקן את האפליקציה</button>
@@ -857,4 +894,7 @@ initCloud();
 })();
 </script>
 
+<script>
+(function(){var b=document.getElementById('hamburger');if(!b)return;function set(open){document.body.classList.toggle('menu-open',open);b.setAttribute('aria-expanded',open?'true':'false');}b.addEventListener('click',function(){set(!document.body.classList.contains('menu-open'));});document.addEventListener('click',function(e){if(!document.body.classList.contains('menu-open'))return;if(e.target.closest('#tabs .tab')||e.target.closest('[data-open-essential]'))set(false);});window.addEventListener('resize',function(){if(window.innerWidth>700)set(false);});})();
+</script>
 </body></html>
