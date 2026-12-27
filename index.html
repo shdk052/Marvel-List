@@ -233,6 +233,21 @@ footer{color:var(--muted);font-size:.8rem;text-align:center;padding:40px 0 90px}
   .toolbar.open{display:flex}
 }
 
+.tool-btn{font-family:var(--font-varela);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:9px 16px;font-weight:700;transition:.18s}
+.tool-btn:hover{border-color:#50506a;transform:translateY(-1px)}
+.total-counter{font-family:var(--font-varela);font-weight:800;color:var(--gold);background:rgba(242,184,75,.1);border:1px solid rgba(242,184,75,.35);border-radius:999px;padding:8px 16px;white-space:nowrap}
+.total-counter.mobile-only{display:none}
+.hero .total-line{margin-top:10px;font-weight:800;color:var(--gold)}
+.stars{display:flex;gap:1px;align-items:center;margin-top:5px;direction:ltr;justify-content:flex-end}
+.star{background:none;border:0;padding:1px 2px;font-size:16px;line-height:1;color:#55556e;cursor:pointer;transition:.15s}
+.star:hover{transform:scale(1.2)}
+.star.on{color:var(--gold)}
+.stars.big{justify-content:flex-start;margin-top:0}
+.stars.big .star{font-size:30px;padding:2px 3px}
+.stars .avg{color:var(--muted);font-size:.75rem;margin-inline-start:6px;direction:ltr;white-space:nowrap}
+.rating-box{display:flex;flex-direction:column;gap:4px}
+.rating-box .rating-lbl{font-weight:700}
+.rating-box .rating-avg{color:var(--muted);font-size:.88rem}
 .hamburger{display:none;margin-inline-start:auto;width:46px;height:46px;border-radius:12px;background:var(--surface);border:1px solid var(--line);padding:12px;flex-direction:column;justify-content:space-between}
 .hamburger span{display:block;height:3px;border-radius:99px;background:var(--fg);transition:.25s}
 body.menu-open .hamburger span:nth-child(1){transform:translateY(8px) rotate(45deg)}
@@ -242,9 +257,10 @@ body.menu-open .hamburger span:nth-child(3){transform:translateY(-8px) rotate(-4
   .topbar{gap:10px;padding-block:14px 4px}
   .hamburger{display:flex}
   .brand-sub{display:none}
-  .topbar .essential-btn,.topbar .install-btn,.topbar .auth-area{display:none;width:100%}
+  .topbar .essential-btn,.topbar .install-btn,.topbar .auth-area,.topbar .tool-btn{display:none;width:100%}
   .tabs{display:none}
-  body.menu-open .topbar .essential-btn,body.menu-open .topbar .install-btn{display:block;text-align:center;padding:13px 18px}
+  body.menu-open .topbar .essential-btn,body.menu-open .topbar .install-btn,body.menu-open .topbar .tool-btn{display:block;text-align:center;padding:13px 18px}
+  body.menu-open .topbar .total-counter.mobile-only{display:block;width:100%;text-align:center;padding:11px 18px}
   body.menu-open .topbar .auth-area{display:flex;justify-content:center;margin-inline-start:0}
   body.menu-open .tabs{display:flex;flex-direction:column;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px;margin-block:10px}
   body.menu-open .tab{width:100%;justify-content:space-between;padding:13px 16px}
@@ -259,6 +275,11 @@ body.menu-open .hamburger span:nth-child(3){transform:translateY(-8px) rotate(-4
     <span class="brand-sub">סדר צפייה מארוול · רשימת סרטי מארוול וסדרות MCU</span>
     <button class="essential-btn" data-open-essential>⭐ הרשימה החשובה לפני דומסדיי</button>
     <button class="install-btn" id="installBtn" type="button">📲 התקן את האפליקציה</button>
+    <button class="tool-btn" id="exportBtn" type="button">ייצוא גיבוי</button>
+    <button class="tool-btn" id="importBtn" type="button">ייבוא גיבוי</button>
+    <input type="file" id="importFile" accept="application/json,.json" hidden>
+    <button class="tool-btn" id="shareBtn" type="button">שתף התקדמות</button>
+    <span class="total-counter mobile-only" id="totalCounter"></span>
     <span class="auth-area" id="authArea"></span>
     <span class="ios-hint" id="iosHint">להתקנה באייפון: לחצו על כפתור השיתוף ⬆️ ואז "הוסף למסך הבית"</span>
   </header>
@@ -311,7 +332,8 @@ body.menu-open .hamburger span:nth-child(3){transform:translateY(-8px) rotate(-4
     <section class="seo-about" aria-label="על רשימת מארוול">
       <h2>סדר צפייה מארוול — רשימת סרטי מארוול וסדרות לפי הסדר</h2>
       <p>רשימת מארוול מרכזת בעברית את סדר הצפייה המלא של היקום הקולנועי של מארוול (MCU) — כל סרטי מארוול והסדרות לפי שלבים, מהסרט הראשון ועד ההכנה ל־Avengers: Doomsday. אפשר לסמן מה כבר צפיתם, לראות את אחוז ההתקדמות ולמצוא מיד מה הבא לצפייה.</p>
-      <p>בנוסף לרשימת ה־MCU תמצאו כאן גם את סדר הצפייה של <a href="#content">אקס־מן ודדפול</a> ואת <a href="#content">דרדוויל והמגינים</a>, וכן את הרשימה החשובה לפני דומסדיי — הכותרים שכדאי להשלים לפני הסרט, עם הערה קצרה מתחת לכל סרט למה הוא חשוב.</p>
+      <p>בנוסף לרשימת ה־MCU תמצאו כאן גם את סדר הצפייה של <a href="#content">אקס־מן ודדפול</a>, את <a href="#content">דרדוויל והמגינים</a>, וגם לשונית <a href="#content">סדרות וסרטים אחרים במארוול</a> — ספיידרמן וסוני (ונום, מורביוס, ספיידר־וורס), אנימציה (אקס־מן 97, מה אם...?, מארוול זומבים), סרטים אחרים כמו בלייד וארבעת המופלאים הישנים, וסדרות כמו סוכני שילד והסוכנת קרטר. וגם את הרשימה החשובה לפני דומסדיי — הכותרים שכדאי להשלים לפני הסרט, עם הערה קצרה מתחת לכל סרט למה הוא חשוב.</p>
+      <p>אפשר גם לדרג כל סרט או סדרה שצפיתם ב־1 עד 5 כוכבים (עם התחברות Google), לראות את הדירוג הממוצע של כל כותר, לגבות ולייבא את ההתקדמות כקובץ, ולשתף את אחוזי הצפייה עם חברים.</p>
     </section>
     <p>הנתונים נשמרים בדפדפן שלך (LocalStorage), ובחיבור עם חשבון Google הם מסונכרנים גם לענן.</p>
   </footer>
@@ -363,8 +385,8 @@ const DATA = [
   {t:'האלמנה השחורה', en:'Black Widow', y:2021, k:'movie', d:'נטשה רומנוף מתעמתת עם עברה.'},
   {t:'נצחיים', en:'Eternals', y:2021, k:'movie', d:'קבוצת יצורים בני אלמוות מגנה על האנושות.'},
   {t:'מה אם...? עונה 1 (סדרה אופציונלי) ', en:'What If...? Season 1', y:2021, k:'series', s:'עונה 1', tag:'אופציונלי', d:'סדרת אנימציה שבוחנת מה היה קורה אילו אירועים ב-MCU התרחשו אחרת.'},
-  {t:'מה אם...? עונה 2 (סדרה)', en:'What If...? Season 2', y:2023, k:'series', s:'עונה 2', d:'המשך סדרת האנימציה של ההיסטוריות החלופיות.'},
-  {t:'מה אם...? עונה 3 (סדרה)', en:'What If...? Season 3', y:2024, k:'series', s:'עונה 3', d:'העונה השלישית והאחרונה של הסדרה.'},
+  {t:'מה אם...? עונה 2 (סדרה אופציונלי)', en:'What If...? Season 2', y:2023, k:'series', s:'עונה 2', tag:'אופציונלי', d:'המשך סדרת האנימציה של ההיסטוריות החלופיות.'},
+  {t:'מה אם...? עונה 3 (סדרה אופציונלי)', en:'What If...? Season 3', y:2024, k:'series', s:'עונה 3', tag:'אופציונלי', d:'העונה השלישית והאחרונה של הסדרה.'},
   {t:'שאנג-צ\'י ואגדת עשר הטבעות', en:'Shang-Chi and the Legend of the Ten Rings', y:2021, k:'movie', d:'שאנג-צ\'י נאלץ להתמודד עם ארגון עשר הטבעות של אביו.'},
   {note:'*דרדוויל והמגינים מופיעים בסדר אחר כי הם עולם מופרד יש לראות את הסדרות שלהם לפני דרדוויל נולד מחדש לבקש רשימה לפני צפייה בסדרה זו.*', link:'defenders', linkLabel:'לרשימת דרדוויל והמגינים'},
   {t:'דרדוויל: נולד מחדש עונה 1 (סדרה)', en:'Daredevil: Born Again Season 1', y:2025, k:'series', s:'עונה 1', fr:'', d:'מאט מרדוק חוזר לניו יורק, וכך גם וילסון פיסק.'},
@@ -376,8 +398,9 @@ const DATA = [
   {t:'מיס מארוול (סדרה)', en:'Ms. Marvel', y:2022, k:'series', s:'עונה 1 · 6 פרקים', d:'קמלה חאן מגלה את כוחותיה.'},
   {t:'ת\'ור: אהבה ורעם', en:'Thor: Love and Thunder', y:2022, k:'movie', d:'ת\'ור יוצא למסע מול גור קוטל האלים.'},
   {t:'אני גרוט עונה 1 (קצרים אופציונלי)', en:'I Am Groot Season 1', y:2022, k:'special', s:'עונה 1 · קצרים', tag:'אופציונלי', d:'סרטוני אנימציה קצרים על גרוט הצעיר.'},
-  {t:'אני גרוט עונה 2 (קצרים)', en:'I Am Groot Season 2', y:2023, k:'special', s:'עונה 2 · קצרים', d:'עונה שנייה של הקצרים. יצאה בספטמבר 2023.'},
+  {t:'אני גרוט עונה 2 (קצרים אופציונלי)', en:'I Am Groot Season 2', y:2023, k:'special', s:'עונה 2 · קצרים', tag:'אופציונלי', d:'עונה שנייה של הקצרים. יצאה בספטמבר 2023.'},
   {t:'שי-האלק: עורכת דין בשירות החוק (סדרה)', en:'She-Hulk: Attorney at Law', y:2022, k:'series', s:'עונה 1 · 9 פרקים', d:'ג\'ניפר וולטרס, עורכת דין שהפכה להאלק.'},
+  {t:'איש הזאב בלילה (ספיישל)', en:'Werewolf by Night', y:2022, k:'special', d:'ספיישל אימה בשחור-לבן: ציידי מפלצות מתכנסים לתחרות ציד קטלנית.'},
   {t:'הפנתר השחור: וואקנדה לנצח', en:'Black Panther: Wakanda Forever', y:2022, k:'movie', d:'וואקנדה מתאבלת ומתמודדת עם איום חדש מהים.'},
   {t:'שומרי הגלקסיה: ספיישל חגיגי', en:'The Guardians of the Galaxy Holiday Special', y:2022, k:'special', d:'ספיישל חג המולד של השומרים.'}]},
  { key:'p5', label:'שלב 5', items:[
@@ -396,12 +419,20 @@ const DATA = [
   {t:'ארבעת המופלאים: צעדים ראשונים', en:'The Fantastic Four: First Steps', y:2025, k:'movie', d:'ארבעת המופלאים נתקלים בגלקטוס.'},
   {t:'וונדר מן - Wonder Man (סדרה)', en:'Wonder Man', y:2026, k:'series', s:'עונה 1 · 8 פרקים', d:'סימון וויליאמס, שחקן שאפתן עם כוחות על. יצאה ב-27 בינואר 2026.'},
   {t:'ספיידרמן: יום חדש ', en:'Spider-Man: Brand New Day', y:2026, k:'movie', d:'הסרט החדש של פיטר פרקר. יצא ב-31 ביולי 2026.'},
-  {t:'הנוקמים: יום הדין - Avengers: Doomsday', en:'Avengers: Doomsday', y:2026, k:'movie', rel:'2026-12-18', relLabel:'18 בדצמבר 2026', d:'סרט הנוקמים הבא. עדיין לא יצא.'},
+  {t:'המעניש: הרג אחרון (ספיישל)', en:'The Punisher: One Last Kill', y:2026, k:'special', d:'ספיישל של פרנק קסל, המעניש, לפני יום הדין.'},
+  {t:'הנוקמים: יום הדין - Avengers: Doomsday', en:'Avengers: Doomsday', y:2026, k:'movie', d:'סרט הנוקמים הגדול. יצא ב-18 בדצמבר 2026.'},
   {t:'דרדוויל נולד מחדש עונה 3 ', en:'Daredevil: Born Again Season 3', y:2027, k:'series', s:'עונה 3', rel:'2027-03-01', relLabel:'מרץ 2027', d:'העונה השלישית, מתוכננת כעונה האחרונה. עדיין לא יצאה.'},
   {t:'הנוקמים: מלחמות סודיות (Avengers: Secret Wars)', en:'Avengers: Secret Wars', y:2027, k:'movie', rel:'2027-12-17', relLabel:'17 בדצמבר 2027', d:'סרט הנוקמים הבא אחרי יום הדין. עדיין לא יצא.'},
   {t:'אקס-מן ', en:'X-Men (MCU)', y:2028, k:'movie', rel:'2028-05-05', relLabel:'5 במאי 2028', d:'סרט אקס-מן ב-MCU. עדיין לא יצא, ללא שם רשמי.'},
-  {t:'גהוסט ריידר (Ghost Rider)', en:'Ghost Rider', y:2028, k:'movie', rel:'2028-07-28', relLabel:'28 ביולי 2028', d:'סרט גהוסט ריידר. עדיין לא יצא.'},
-  {t:'הפנתר השחור 3', en:'Black Panther 3', y:2028, k:'movie', rel:'2028-12-15', relLabel:'15 בדצמבר 2028', d:'הפנתר השחור 3. עדיין לא יצא.'}]}
+  {t:'גהוסט ריידר (Ghost Rider)', en:'Ghost Rider (2028)', y:2028, k:'movie', rel:'2028-07-28', relLabel:'28 ביולי 2028', d:'סרט גהוסט ריידר. עדיין לא יצא.'},
+  {t:'הפנתר השחור 3', en:'Black Panther 3', y:2028, k:'movie', rel:'2028-12-15', relLabel:'15 בדצמבר 2028', d:'הפנתר השחור 3. עדיין לא יצא.'},
+  {t:'זודיאק (סדרה)', en:'Zodiac', y:2028, k:'series', s:'עונה 1', rel:'2028-12-31', relLabel:'2028 · טרם נקבע תאריך', d:'סדרת זודיאק חדשה של מארוול. מתוכננת ל-2028, עדיין לא יצאה.'},
+  {t:'סרט מארוול שטרם הוכרז שמו (מאי 2029)', en:'Untitled Marvel Film (May 2029)', y:2029, k:'movie', rel:'2029-05-04', relLabel:'4 במאי 2029', d:'סרט מארוול ששמו טרם הוכרז. עדיין לא יצא.'},
+  {t:'סרט מארוול שטרם הוכרז שמו (יולי 2029)', en:'Untitled Marvel Film (July 2029)', y:2029, k:'movie', rel:'2029-07-13', relLabel:'13 ביולי 2029', d:'סרט מארוול ששמו טרם הוכרז. עדיין לא יצא.'}]},
+ { key:'announced', label:'הוכרזו — טרם נקבע תאריך', items:[
+  {t:'מלחמות השריון', en:'Armor Wars', y:2029, k:'movie', rel:'2099-01-01', relLabel:'הוכרז · טרם נקבע תאריך', d:'הוכרז, אבל טרם נקבע לו תאריך יציאה. רודי רודס וטכנולוגיית סטארק שנפלה לידיים הלא נכונות.'},
+  {t:'שאנג-צ\'י 2', en:'Shang-Chi 2', y:2029, k:'movie', rel:'2099-01-01', relLabel:'הוכרז · טרם נקבע תאריך', d:'המשך לשאנג-צ\'י ואגדת עשר הטבעות. הוכרז, אבל טרם נקבע לו תאריך יציאה.'},
+  {t:'נובה', en:'Nova', y:2029, k:'series', s:'עונה 1', rel:'2099-01-01', relLabel:'הוכרז · טרם נקבע תאריך', d:'סדרת נובה של מארוול. הוכרזה, אבל טרם נקבע לה תאריך יציאה.'}]}
 ]},
 { id:'xmen', name:'אקס-מן ודדפול', full:'אקס-מן ודדפול', hue:48, groups:[
  { key:'all', label:'הרשימה', items:[
@@ -435,9 +466,94 @@ const DATA = [
   {t:'דרדוויל – עונה 3', en:'Daredevil Season 3', y:2018, k:'series', s:'עונה 3', fr:'דרדוויל', d:'מאט מרדוק מתמודד עם פיסק.'},
   {t:'המעניש – עונה 2', en:'The Punisher Season 2', y:2019, k:'series', s:'עונה 2', fr:'המעניש', d:'פרנק קסל ומשימה חדשה.'},
   {t:'ג\'סיקה ג\'ונס – עונה 3', en:'Jessica Jones Season 3', y:2019, k:'series', s:'עונה 3', fr:'ג\'סיקה ג\'ונס', d:'העונה האחרונה של ג\'סיקה ג\'ונס.'},
-  {t:'דרדוויל נולד מחדש עונות 1 2 3', en:'Daredevil: Born Again Seasons 1-3', y:2025, k:'series', s:'עונות 1–3', fr:'דרדוויל: נולד מחדש', rel:'2027-03-01', relLabel:'עונה 3 במרץ 2027', partial:true, d:'שתי עונות כבר יצאו (2025 ו-2026). עונה 3 עדיין לא יצאה.'}]}
+  {t:'דרדוויל נולד מחדש עונות 1 2 3', en:'Daredevil: Born Again Seasons 1-3', y:2025, k:'series', s:'עונות 1–3', fr:'דרדוויל: נולד מחדש', rel:'2027-03-01', relLabel:'עונה 3 במרץ 2027', partial:true, d:'שתי עונות כבר יצאו (2025 ו-2026). עונה 3 עדיין לא יצאה.'},
+  {t:'המעניש: הרג אחרון (ספיישל)', en:'The Punisher: One Last Kill', y:2026, k:'special', fr:'המעניש', d:'ספיישל של פרנק קסל, המעניש, לפני יום הדין.'}]}
+]},
+{ id:'other', name:'סדרות וסרטים אחרים', full:'סדרות וסרטים אחרים במארוול', hue:160, groups:[
+ { key:'sony', label:'ספיידרמן וסוני', items:[
+  {t:'ספיידרמן', en:'Spider-Man (2002)', y:2002, k:'movie', fr:'ספיידרמן', d:'פיטר פרקר נעקץ על ידי עכביש והופך לספיידרמן, מול הגובלין הירוק.'},
+  {t:'ספיידרמן 2', en:'Spider-Man 2', y:2004, k:'movie', fr:'ספיידרמן', d:'פיטר מול דוקטור אוקטופוס ומתלבט אם להמשיך להיות גיבור.'},
+  {t:'ספיידרמן 3', en:'Spider-Man 3', y:2007, k:'movie', fr:'ספיידרמן', d:'החליפה השחורה, ונום ואיש החול.'},
+  {t:'ספיידרמן המופלא', en:'The Amazing Spider-Man', y:2012, k:'movie', fr:'ספיידרמן המופלא', d:'אתחול הסדרה: פיטר פרקר מול הלטאה.'},
+  {t:'ספיידרמן המופלא 2', en:'The Amazing Spider-Man 2', y:2014, k:'movie', fr:'ספיידרמן המופלא', d:'אלקטרו והגובלין הירוק מאיימים על ניו יורק.'},
+  {t:'ספיידרמן: ממד העכביש', en:'Spider-Man: Into the Spider-Verse', y:2018, k:'movie', fr:'יקום העכביש', d:'מיילס מוראלס פוגש ספיידרמנים מיקומים מקבילים.'},
+  {t:'ספיידרמן: ברחבי ממדי העכביש', en:'Spider-Man: Across the Spider-Verse', y:2023, k:'movie', fr:'יקום העכביש', d:'מיילס יוצא למסע בין היקומים ומתעמת עם חברת העכבישים.'},
+  {t:'ספיידרמן: מעבר לממד העכביש', en:'Spider-Man: Beyond the Spider-Verse', y:2027, k:'movie', fr:'יקום העכביש', rel:'2027-06-18', relLabel:'18 ביוני 2027', d:'הסרט השלישי בסדרת ממד העכביש. עדיין לא יצא.'},
+  {t:'ונום', en:'Venom', y:2018, k:'movie', fr:'ונום', d:'אדי ברוק מתאחד עם הסימביוט ונום.'},
+  {t:'ונום 2', en:'Venom: Let There Be Carnage', y:2021, k:'movie', fr:'ונום', d:'ונום מול קרנייג׳, הסימביוט של קלטוס קסדי.'},
+  {t:'ונום: הריקוד האחרון', en:'Venom: The Last Dance', y:2024, k:'movie', fr:'ונום', d:'אדי וונום בורחים מהצבא ומהסימביוטים.'},
+  {t:'מורביוס', en:'Morbius', y:2022, k:'movie', fr:'נבלי ספיידרמן', d:'דוקטור מייקל מורביוס הופך לערפד חי.'},
+  {t:'מאדאם ווב', en:'Madame Web', y:2024, k:'movie', fr:'נבלי ספיידרמן', d:'קסנדרה ווב מגלה יכולת לראות את העתיד.'},
+  {t:'קרייבן הצייד', en:'Kraven the Hunter', y:2024, k:'movie', fr:'נבלי ספיידרמן', d:'סיפור המקור של קרייבן, הצייד הגדול.'},
+  {t:'ספיידר-נואר (סדרה)', en:'Spider-Noir Season 1', y:2026, k:'series', s:'עונה 1', fr:'ספיידר-נואר', d:'ספיידרמן בסגנון נואר בשנות ה-30, עם ניקולס קייג׳.'}]},
+ { key:'animation', label:'אנימציה', items:[
+  {t:'מה אם...? עונה 1 (סדרה אופציונלי)', en:'What If...? Season 1', y:2021, k:'series', s:'עונה 1', fr:'מה אם...?', tag:'אופציונלי', d:'סדרת אנימציה שבוחנת מה היה קורה אילו אירועים ב-MCU התרחשו אחרת.'},
+  {t:'מה אם...? עונה 2 (סדרה אופציונלי)', en:'What If...? Season 2', y:2023, k:'series', s:'עונה 2', fr:'מה אם...?', tag:'אופציונלי', d:'המשך סדרת האנימציה של ההיסטוריות החלופיות.'},
+  {t:'מה אם...? עונה 3 (סדרה אופציונלי)', en:'What If...? Season 3', y:2024, k:'series', s:'עונה 3', fr:'מה אם...?', tag:'אופציונלי', d:'העונה השלישית והאחרונה של הסדרה.'},
+  {t:'אקס-מן 97 עונה 1 (סדרה אופציונלי)', en:'X-Men \'97 Season 1', y:2024, k:'series', s:'עונה 1', fr:'אקס-מן 97', tag:'אופציונלי', d:'המשך לסדרת האנימציה הקלאסית של האקס-מן משנות ה-90.'},
+  {t:'אקס-מן 97 עונה 2 (סדרה אופציונלי)', en:'X-Men \'97 Season 2', y:2026, k:'series', s:'עונה 2', fr:'אקס-מן 97', tag:'אופציונלי', d:'העונה השנייה של אקס-מן 97.'},
+  {t:'אקס-מן 97 עונה 3 (סדרה אופציונלי)', en:'X-Men \'97 Season 3', y:2027, k:'series', s:'עונה 3', fr:'אקס-מן 97', tag:'אופציונלי', rel:'2027-12-31', relLabel:'2027', d:'העונה השלישית. מתוכננת ל-2027, עדיין לא יצאה.'},
+  {t:'אקס-מן 97 עונה 4 (סדרה אופציונלי)', en:'X-Men \'97 Season 4', y:2028, k:'series', s:'עונה 4', fr:'אקס-מן 97', tag:'אופציונלי', rel:'2028-12-31', relLabel:'2028', d:'העונה הרביעית. מתוכננת ל-2028, עדיין לא יצאה.'},
+  {t:'ספיידרמן הידידותי מהשכונה עונה 1 (סדרה אופציונלי)', en:'Your Friendly Neighborhood Spider-Man Season 1', y:2025, k:'series', s:'עונה 1', fr:'ספיידרמן הידידותי', tag:'אופציונלי', d:'פיטר פרקר צעיר בציר זמן חלופי, עם נורמן אוסבורן כמנטור.'},
+  {t:'ספיידרמן הידידותי מהשכונה עונה 2 (סדרה אופציונלי)', en:'Your Friendly Neighborhood Spider-Man Season 2', y:2027, k:'series', s:'עונה 2', fr:'ספיידרמן הידידותי', tag:'אופציונלי', rel:'2027-01-13', relLabel:'13 בינואר 2027', d:'העונה השנייה. עדיין לא יצאה.'},
+  {t:'ספיידרמן הידידותי מהשכונה עונה 3 (סדרה אופציונלי)', en:'Your Friendly Neighborhood Spider-Man Season 3', y:2029, k:'series', s:'עונה 3', fr:'ספיידרמן הידידותי', tag:'אופציונלי', rel:'2099-01-01', relLabel:'הוכרז · טרם נקבע תאריך', d:'העונה השלישית הוכרזה, אבל טרם נקבע לה תאריך יציאה.'},
+  {t:'עיני וואקנדה (סדרה אופציונלי)', en:'Eyes of Wakanda', y:2025, k:'series', s:'עונה 1', fr:'וואקנדה', tag:'אופציונלי', d:'סדרת אנימציה על לוחמי וואקנדה לאורך ההיסטוריה.'},
+  {t:'מארוול זומבים עונה 1 (סדרה אופציונלי)', en:'Marvel Zombies Season 1', y:2025, k:'series', s:'עונה 1', fr:'מארוול זומבים', tag:'אופציונלי', d:'גיבורי מארוול ביקום שבו מגפת זומבים השתלטה.'},
+  {t:'מארוול זומבים: חייל החורף (ספיישל אופציונלי)', en:'Marvel Zombies: The Winter Soldier', y:2027, k:'special', fr:'מארוול זומבים', tag:'אופציונלי', rel:'2027-10-31', relLabel:'אוקטובר 2027', d:'ספיישל זומבים של חייל החורף. עדיין לא יצא.'},
+  {t:'מארוול זומבים: אגרוף חונשו (ספיישל אופציונלי)', en:'Marvel Zombies: The Fist of Khonshu', y:2028, k:'special', fr:'מארוול זומבים', tag:'אופציונלי', rel:'2028-10-31', relLabel:'אוקטובר 2028', d:'ספיישל זומבים של מון נייט. עדיין לא יצא.'},
+  {t:'מארוול זומבים: השומר האחרון (ספיישל אופציונלי)', en:'Marvel Zombies: The Last Guardian', y:2029, k:'special', fr:'מארוול זומבים', tag:'אופציונלי', rel:'2029-10-31', relLabel:'אוקטובר 2029', d:'ספיישל זומבים נוסף. עדיין לא יצא.'},
+  {t:'6 גיבורים', en:'Big Hero 6', y:2014, k:'movie', fr:'6 גיבורים', tag:'אופציונלי', d:'הירו וביימקס מקימים צוות גיבורים בסן פרנסוקיו.'}]},
+ { key:'other-films', label:'סרטים אחרים', items:[
+  {t:'הווארד הברווז', en:'Howard the Duck', y:1986, k:'movie', fr:'הווארד הברווז', d:'ברווז מדבר מכוכב אחר מגיע לכדור הארץ.'},
+  {t:'בלייד', en:'Blade', y:1998, k:'movie', fr:'בלייד', d:'צייד הערפדים בלייד נלחם במועצת הערפדים.'},
+  {t:'בלייד 2', en:'Blade II', y:2002, k:'movie', fr:'בלייד', d:'בלייד מתאחד עם הערפדים נגד גזע חדש ומסוכן.'},
+  {t:'בלייד: טריניטי', en:'Blade: Trinity', y:2004, k:'movie', fr:'בלייד', d:'בלייד מול דרקולה עצמו.'},
+  {t:'דרדוויל', en:'Daredevil (2003)', y:2003, k:'movie', fr:'דרדוויל', d:'מאט מרדוק, עורך הדין העיוור, נלחם בפשע בלילות.'},
+  {t:'אלקטרה', en:'Elektra', y:2005, k:'movie', fr:'דרדוויל', d:'אלקטרה נאצ׳יוס, המתנקשת, מגנה על נערה.'},
+  {t:'המעניש', en:'The Punisher (2004)', y:2004, k:'movie', fr:'המעניש', d:'פרנק קסל נוקם את רצח משפחתו.'},
+  {t:'המעניש: אזור מלחמה', en:'Punisher: War Zone', y:2008, k:'movie', fr:'המעניש', d:'המעניש מול המאפיה של ג׳יגסו.'},
+  {t:'הענק', en:'Hulk (2003)', y:2003, k:'movie', fr:'הענק הירוק', d:'ברוס באנר וההאלק בגרסת אנג לי.'},
+  {t:'ארבעת המופלאים', en:'Fantastic Four (2005)', y:2005, k:'movie', fr:'ארבעת המופלאים', d:'ארבעת האסטרונאוטים מקבלים כוחות על.'},
+  {t:'ארבעת המופלאים: עלייתו של הגולש הכסוף', en:'Fantastic Four: Rise of the Silver Surfer', y:2007, k:'movie', fr:'ארבעת המופלאים', d:'הגולש הכסוף מבשר על בואו של גלקטוס.'},
+  {t:'ארבעת המופלאים', en:'Fantastic Four (2015)', y:2015, k:'movie', fr:'ארבעת המופלאים', d:'אתחול צעיר וקודר של ארבעת המופלאים.'},
+  {t:'גוסט ריידר', en:'Ghost Rider (2007)', y:2007, k:'movie', fr:'גוסט ריידר', d:'ג׳וני בלייז מוכר את נשמתו והופך לרוכב הרפאים.'},
+  {t:'גוסט ריידר: רוח הנקמה', en:'Ghost Rider: Spirit of Vengeance', y:2011, k:'movie', fr:'גוסט ריידר', d:'ג׳וני בלייז מגן על ילד מפני השטן.'},
+  {t:'איש הדבר', en:'Man-Thing', y:2005, k:'movie', fr:'איש הדבר', d:'מפלצת הביצה של מארוול בסרט אימה.'}]},
+ { key:'other-series', label:'סדרות אחרות', items:[
+  {t:'הסוכנת קרטר – עונה 1', en:'Agent Carter Season 1', y:2015, k:'series', s:'עונה 1', fr:'הסוכנת קרטר', d:'פגי קרטר במשימות חשאיות אחרי מלחמת העולם השנייה.'},
+  {t:'הסוכנת קרטר – עונה 2', en:'Agent Carter Season 2', y:2016, k:'series', s:'עונה 2', fr:'הסוכנת קרטר', d:'פגי קרטר עוברת ללוס אנג׳לס.'},
+  {t:'סוכני שילד – עונה 1', en:'Agents of S.H.I.E.L.D. Season 1', y:2013, k:'series', s:'עונה 1', fr:'סוכני שילד', d:'הסוכן קולסון מרכיב צוות חדש של שילד.'},
+  {t:'סוכני שילד – עונה 2', en:'Agents of S.H.I.E.L.D. Season 2', y:2014, k:'series', s:'עונה 2', fr:'סוכני שילד', d:'שילד מתמודדת עם הידרה ועם האינהיומנס.'},
+  {t:'סוכני שילד – עונה 3', en:'Agents of S.H.I.E.L.D. Season 3', y:2015, k:'series', s:'עונה 3', fr:'סוכני שילד', d:'הצוות מול האינהיומן הייב.'},
+  {t:'סוכני שילד – עונה 4', en:'Agents of S.H.I.E.L.D. Season 4', y:2016, k:'series', s:'עונה 4', fr:'סוכני שילד', d:'גוסט ריידר והמסגרת הווירטואלית.'},
+  {t:'סוכני שילד – עונה 5', en:'Agents of S.H.I.E.L.D. Season 5', y:2017, k:'series', s:'עונה 5', fr:'סוכני שילד', d:'הצוות נשלח לעתיד שבו כדור הארץ נהרס.'},
+  {t:'סוכני שילד – עונה 6', en:'Agents of S.H.I.E.L.D. Season 6', y:2019, k:'series', s:'עונה 6', fr:'סוכני שילד', d:'הצוות מתמודד עם סרג׳ ועם איום מהחלל.'},
+  {t:'סוכני שילד – עונה 7', en:'Agents of S.H.I.E.L.D. Season 7', y:2020, k:'series', s:'עונה 7', fr:'סוכני שילד', d:'העונה האחרונה: מסע בזמן נגד הכרוניקומים.'},
+  {t:'הבלתי אנושיים', en:'Inhumans', y:2017, k:'series', s:'עונה 1', fr:'הבלתי אנושיים', d:'משפחת המלוכה של האינהיומנס בורחת לכדור הארץ.'},
+  {t:'הבורחים – עונה 1', en:'Runaways Season 1', y:2017, k:'series', s:'עונה 1', fr:'הבורחים', d:'שישה בני נוער מגלים שהוריהם נבלים.'},
+  {t:'הבורחים – עונה 2', en:'Runaways Season 2', y:2018, k:'series', s:'עונה 2', fr:'הבורחים', d:'הבורחים חיים ברחוב ומתמודדים עם ההורים.'},
+  {t:'הבורחים – עונה 3', en:'Runaways Season 3', y:2019, k:'series', s:'עונה 3', fr:'הבורחים', d:'העונה האחרונה של הבורחים.'},
+  {t:'גלימה ופגיון – עונה 1', en:'Cloak & Dagger Season 1', y:2018, k:'series', s:'עונה 1', fr:'גלימה ופגיון', d:'טנדי וטיירון מקבלים כוחות משלימים.'},
+  {t:'גלימה ופגיון – עונה 2', en:'Cloak & Dagger Season 2', y:2019, k:'series', s:'עונה 2', fr:'גלימה ופגיון', d:'גלימה ופגיון מול כנופיות ניו אורלינס.'},
+  {t:'הלסטרום', en:'Helstrom', y:2020, k:'series', s:'עונה 1', fr:'הלסטרום', d:'ילדיו של רוצח סדרתי צדים שדים.'},
+  {t:'לגיון – עונה 1', en:'Legion Season 1', y:2017, k:'series', s:'עונה 1', fr:'לגיון', d:'דייוויד הלר מגלה שהקולות בראשו אמיתיים.'},
+  {t:'לגיון – עונה 2', en:'Legion Season 2', y:2018, k:'series', s:'עונה 2', fr:'לגיון', d:'דייוויד מחפש את גופו של מלך הצללים.'},
+  {t:'לגיון – עונה 3', en:'Legion Season 3', y:2019, k:'series', s:'עונה 3', fr:'לגיון', d:'העונה האחרונה של לגיון.'},
+  {t:'המוכשרים – עונה 1', en:'The Gifted Season 1', y:2017, k:'series', s:'עונה 1', fr:'המוכשרים', d:'משפחה בורחת כשהילדים מתגלים כמוטנטים.'},
+  {t:'המוכשרים – עונה 2', en:'The Gifted Season 2', y:2018, k:'series', s:'עונה 2', fr:'המוכשרים', d:'המוטנטים מתפצלים לשני מחנות.'}]}
 ]}
 ];
+/* OLD_ORDER: title order per list BEFORE the 2026-12-27 update, when uid was listId+':'+position.
+   New uid is stable: listId+'|'+en. convertUid migrates old numeric uids (localStorage, cloud, import). */
+const OLD_ORDER = {"mcu": ["Iron Man", "The Incredible Hulk", "Iron Man 2", "Thor", "Captain America: The First Avenger", "The Avengers", "Iron Man 3", "Thor: The Dark World", "Captain America: The Winter Soldier", "Guardians of the Galaxy", "Avengers: Age of Ultron", "Ant-Man", "Captain America: Civil War", "Doctor Strange", "Guardians of the Galaxy Vol. 2", "Spider-Man: Homecoming", "Thor: Ragnarok", "Black Panther", "Avengers: Infinity War", "Ant-Man and the Wasp", "Captain Marvel", "Avengers: Endgame", "Spider-Man: Far From Home", "WandaVision", "Doctor Strange in the Multiverse of Madness", "Agatha All Along", "VisionQuest", "The Falcon and the Winter Soldier", "Black Widow", "Eternals", "What If...? Season 1", "What If...? Season 2", "What If...? Season 3", "Shang-Chi and the Legend of the Ten Rings", "Daredevil: Born Again Season 1", "Daredevil: Born Again Season 2", "Hawkeye", "Echo", "Spider-Man: No Way Home", "Moon Knight", "Ms. Marvel", "Thor: Love and Thunder", "I Am Groot Season 1", "I Am Groot Season 2", "She-Hulk: Attorney at Law", "Black Panther: Wakanda Forever", "The Guardians of the Galaxy Holiday Special", "Ant-Man and the Wasp: Quantumania", "Loki Season 1", "Loki Season 2", "Guardians of the Galaxy Vol. 3", "Secret Invasion", "The Marvels", "Deadpool & Wolverine", "Captain America: Brave New World", "Thunderbolts*", "Ironheart", "The Fantastic Four: First Steps", "Wonder Man", "Spider-Man: Brand New Day", "Avengers: Doomsday", "Daredevil: Born Again Season 3", "Avengers: Secret Wars", "X-Men (MCU)", "Ghost Rider", "Black Panther 3"], "xmen": ["X-Men: First Class", "X-Men Origins: Wolverine", "X-Men", "X2", "X-Men: The Last Stand", "The Wolverine", "X-Men: Days of Future Past", "X-Men: Apocalypse", "Dark Phoenix", "Deadpool", "Deadpool 2", "The New Mutants", "Logan", "Deadpool & Wolverine"], "defenders": ["Daredevil Season 1", "Jessica Jones Season 1", "Daredevil Season 2", "Luke Cage Season 1", "Iron Fist Season 1", "The Defenders", "The Punisher Season 1", "Jessica Jones Season 2", "Luke Cage Season 2", "Iron Fist Season 2", "Daredevil Season 3", "The Punisher Season 2", "Jessica Jones Season 3", "Daredevil: Born Again Seasons 1-3"]};
+function convertUid(listId, uid){
+  if(typeof uid !== 'string') return null;
+  if(uid.indexOf('|') !== -1) return uid.indexOf(listId + '|') === 0 ? uid : null;
+  const m = uid.match(/^([^:]+):(\d+)$/);
+  if(!m) return null;
+  const en = (OLD_ORDER[listId] || [])[parseInt(m[2], 10) - 1];
+  return en ? listId + '|' + en : null;
+}
 const TYPE_LABEL = {movie:'סרט', series:'סדרת טלוויזיה', special:'ספיישל / קצרים'};
 const STORE_PREFIX = 'mwl:v1:';
 
@@ -493,7 +609,20 @@ const DRIVE_LINKS = {
  'Captain America: Brave New World':'https://drive.google.com/file/d/1fIRFlpomsYEuAKF8J7WqU5N8zmL1LHtF/view?usp=drivesdk',
  'X2':'https://drive.google.com/file/d/1ALEH5JgxI4NekzK_M1wBg0haZZA0UMlE/view?usp=drivesdk',
  'Deadpool & Wolverine':'https://drive.google.com/file/d/1CD58luaeUZc_fzkTssEFtR1BGFcjbxj0/view?usp=drivesdk',
- 'Luke Cage Season 2':'https://drive.google.com/file/d/1MoeKl2pBXD4qJ6aFCJT1i5g5YbjEZb6P/view?usp=drive_web'
+ 'Luke Cage Season 2':'https://drive.google.com/file/d/1MoeKl2pBXD4qJ6aFCJT1i5g5YbjEZb6P/view?usp=drive_web',
+ 'Venom':'https://drive.google.com/file/d/1WE12z3mMPM988keahqDnMbSK9n_NmSRb/view?usp=drivesdk',
+ 'Venom: Let There Be Carnage':'https://drive.google.com/file/d/19-Q67Xu57wPcBTqdTifbYvArMcVok0UE/view?usp=drivesdk',
+ 'Venom: The Last Dance':'https://drive.google.com/file/d/10Ta3IF_ImZ-RHc7kDjYwj3tJ_5F2rPlc/view?usp=drivesdk',
+ 'Kraven the Hunter':'https://drive.google.com/file/d/1mdo772qBX6Vr_LJZue_Og-nR6MKflOlP/view?usp=drivesdk',
+ 'Morbius':'https://drive.google.com/file/d/1d8-7EbJvxEo7alV1X7arA5AeIkcviYxC/view?usp=drivesdk',
+ 'Spider-Man: Into the Spider-Verse':'https://drive.google.com/open?id=1hnXTjNl7ksa8oIJKo1l1RhmRMDS3IKQV',
+ 'Spider-Man: Across the Spider-Verse':'https://drive.google.com/file/d/1_vf4X7zHAQR1KyoFIfKY7hius4j28Qkj/view',
+ 'Spider-Man (2002)':'https://drive.google.com/file/d/0BzYZ_LqmnH95MEtxTThjbzBybjg/view?usp=drivesdk&resourcekey=0-ZRwPwjfnmJ3QQrY5KXvcSg',
+ 'Spider-Man 2':'https://drive.google.com/file/d/1ROMZpYTfspTPbIg1QvS7OvK36Pu0lr-k',
+ 'Spider-Man 3':'https://drive.google.com/file/d/0BzYZ_LqmnH95R0JKUUhvbHlFYUk/view?usp=drivesdk&resourcekey=0-YycNUyKLO8JplqP5r8sHkw',
+ 'The Amazing Spider-Man':'https://drive.google.com/file/d/1lw5pr-Ul_4LRgvncJPzznn9wgI1Fecxt/view?usp=drivesdk',
+ 'The Amazing Spider-Man 2':'https://drive.google.com/file/d/13GbmyauAA8SiGphnVgIaW7IYx48AnJ0K/view?usp=drivesdk',
+ 'Big Hero 6':'https://drive.google.com/file/d/1sWqSu-S0Ggr03QtOxlVvRn5SEiJKMl_p/view?usp=drivesdk'
 };
 function driveBtn(it, cls){ const u = DRIVE_LINKS[it.en]; return u ? `<a class="${cls||'drive-btn'}" data-drive href="${u}" target="_blank" rel="noopener">▶ צפה בדרייב</a>` : ''; }
 
@@ -536,7 +665,7 @@ function queueCloudSave(){
     try{
       const {doc, setDoc, serverTimestamp} = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js');
       const data = { activeTab: state.list, updatedAt: serverTimestamp() };
-      DATA.forEach(l => data[l.id] = [...watched[l.id]]);
+      DATA.forEach(l => data[l.id] = [...watched[l.id]]); data.ratings = ratings;
       await setDoc(doc(cloudDb, 'users', cloudUser.uid), data, {merge:true});
     }catch(e){}
   }, 600);
@@ -550,6 +679,7 @@ async function initCloud(){
     const {getFirestore, doc, getDoc} = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js');
     const app = initializeApp(FIREBASE_CONFIG);
     cloudDb = getFirestore(app);
+    loadRatingAggregates();
     onAuthStateChanged(getAuth(app), async user => {
       authKnown = true; cloudUser = user; renderAuth();
       if(!user) return;
@@ -557,7 +687,8 @@ async function initCloud(){
         const snap = await getDoc(doc(cloudDb, 'users', user.uid));
         if(snap.exists()){
           const d = snap.data();
-          DATA.forEach(l => { (d[l.id]||[]).forEach(uid => watched[l.id].add(uid)); save(l.id); });
+          DATA.forEach(l => { (d[l.id]||[]).forEach(uid => { const c = convertUid(l.id, uid); if(c) watched[l.id].add(c); }); save(l.id); });
+          if(d.ratings && typeof d.ratings === 'object'){ Object.entries(d.ratings).forEach(([en,v]) => { if(v>=1 && v<=5) ratings[en] = v; }); saveRatings(); }
           renderAll();
         }
         queueCloudSave();
@@ -586,7 +717,7 @@ DATA.forEach(l => {
   l.groups.forEach(g => g.items.forEach(it => {
     it.group = g.key; it.groupLabel = g.label;
     if(it.note){ it.isNote = true; l.flat.push(it); return; }
-    it.n = ++n; it.uid = l.id + ':' + it.n;
+    it.n = ++n; it.uid = l.id + '|' + it.en;
     it.unreleased = !!(it.rel && new Date(it.rel) > NOW);
     l.flat.push(it);
   }));
@@ -598,6 +729,20 @@ const isDone = it => watched[state.list].has(it.uid);
 function save(listId){ const id = listId || state.list; store.set(STORE_PREFIX + id, [...watched[id]]); if(typeof queueCloudSave==='function') queueCloudSave(); }
 function saveActiveTab(){ try{ localStorage.setItem(STORE_PREFIX + 'activeTab', state.list); }catch(e){} }
 function loadActiveTab(){ try{ return localStorage.getItem(STORE_PREFIX + 'activeTab'); }catch(e){ return null; } }
+
+/* Own ratings {en:1-5}, keyed by English title so duplicates across tabs share one rating. */
+let ratings = {};
+try{ const r = JSON.parse(localStorage.getItem(STORE_PREFIX + 'ratings') || '{}'); if(r && typeof r === 'object' && !Array.isArray(r)) ratings = r; }catch(e){}
+function saveRatings(){ try{ localStorage.setItem(STORE_PREFIX + 'ratings', JSON.stringify(ratings)); }catch(e){} if(typeof queueCloudSave==='function') queueCloudSave(); }
+const ratingAgg = {}; /* en -> {sum,count} public aggregate, loaded lazily; may stay empty until Firestore rules allow it */
+
+/* Migrate stored watched sets from old numeric uids to stable en-based uids. */
+DATA.forEach(l => {
+  const before = [...watched[l.id]], converted = new Set();
+  before.forEach(u => { const c = convertUid(l.id, u); if(c) converted.add(c); });
+  watched[l.id] = converted;
+  if(before.length !== converted.size || before.some(u => !converted.has(u))) store.set(STORE_PREFIX + l.id, [...converted]);
+});
 
 /* ============================== POSTER ART ============================== */
 function hash(s){ let h = 0; for(let i=0;i<s.length;i++) h = (h*31 + s.charCodeAt(i)) >>> 0; return h; }
@@ -617,6 +762,22 @@ function esc(s){ return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt
 function nextUp(list){ return list.titles.find(it => !it.unreleased && !watched[list.id].has(it.uid)); }
 function stats(list, items){ const arr = items || list.titles; const done = arr.filter(i => watched[list.id].has(i.uid)).length; return {done, total:arr.length, pct: arr.length ? Math.round(done/arr.length*100) : 0}; }
 function titleOf(it){ return it.t.trim(); }
+/* Overall Marvel total: unique titles (by en) across MCU + X-Men + Defenders, excluding the 'other' tab. */
+function totalStats(){
+  const seen = new Map();
+  DATA.filter(l => l.id !== 'other').forEach(l => l.titles.forEach(it => {
+    seen.set(it.en, (seen.get(it.en) || false) || watched[l.id].has(it.uid));
+  }));
+  let done = 0; seen.forEach(v => { if(v) done++; });
+  return {done, total: seen.size, pct: seen.size ? Math.round(done/seen.size*100) : 0};
+}
+function totalText(){ const t = totalStats(); return 'סה״כ נצפו במארוול: ' + t.done + ' מתוך ' + t.total + ' (' + t.pct + '%)'; }
+function starsHTML(it, big){
+  const own = ratings[it.en] || 0, agg = ratingAgg[it.en];
+  const avg = agg && agg.count ? `<span class="avg">★ ${(agg.sum/agg.count).toFixed(1)} (${agg.count})</span>` : '';
+  return `<div class="stars${big?' big':''}" role="group" aria-label="דירוג">${[1,2,3,4,5].map(v =>
+    `<button type="button" class="star${v<=own?' on':''}" data-rate-en="${esc(it.en)}" data-rate-val="${v}" aria-label="דרג ${v} כוכבים" title="דרג ${v} מתוך 5">★</button>`).join('')}${avg}</div>`;
+}
 function statusText(it){
   if(isDone(it)) return '✓ נצפה';
   if(it.unreleased) return 'טרם יצא · ' + it.relLabel;
@@ -625,6 +786,7 @@ function statusText(it){
 
 /* ============================== RENDER ============================== */
 function renderTabs(){
+  const tc = document.getElementById('totalCounter'); if(tc) tc.textContent = totalText();
   $('#tabs').innerHTML = DATA.map(l => {
     const s = stats(l);
     return `<button class="tab" role="tab" data-id="${l.id}" aria-selected="${l.id===state.list}"><span>${esc(l.name)}</span><span class="pct">${s.pct}%</span></button>`;
@@ -642,6 +804,7 @@ function renderHero(){
       <h1>${esc(l.full)}</h1>
       <div class="stats"><b>${s.done}</b> נצפו מתוך <b>${s.total}</b> · נותרו <b>${s.total - s.done}</b>${unrel ? ` · מהם ${unrel} שטרם יצאו` : ''}</div>
       <div class="bar"><i style="width:${s.pct}%"></i></div>
+      <div class="total-line">${totalText()}</div>
       <div class="next">${nx
         ? `<span class="lbl">הבא לצפייה</span><span class="ttl">${esc(titleOf(nx))}</span><button class="btn primary" id="goNext">קח אותי לשם</button><button class="btn" id="markNext">סמן כנצפה</button>`
         : `<span class="ttl">${s.done === s.total ? '🎉 סיימת את כל הרשימה!' : 'צפית בכל מה שיצא עד היום. נותרו רק כותרים שטרם שודרו.'}</span>`}</div>
@@ -671,7 +834,7 @@ function cardHTML(it, nx){
     <button class="check" data-check="${it.uid}" aria-pressed="${done}" aria-label="${done?'בטל סימון נצפה':'סמן כנצפה'}" ${it.unreleased?'disabled title="טרם יצא"':''}><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg></button>
     <div class="meta"><div class="t">${esc(titleOf(it))}</div>
       <div class="sub"><span>${it.y}</span><span class="chip ${it.k}">${TYPE_LABEL[it.k].split(' ')[0]}</span>${it.s?`<span>${esc(it.s)}</span>`:''}${MUST_EN.has(it.en)?'<span class="chip must">⭐ ממש חשוב</span>':''}${it.tag?`<span class="chip">${esc(it.tag)}</span>`:''}</div>
-      <div class="status">${statusText(it)}</div>${driveBtn(it)}</div></article>`;
+      <div class="status">${statusText(it)}</div>${starsHTML(it)}${driveBtn(it)}</div></article>`;
 }
 function renderFilters(){
   const l = cur();
@@ -762,6 +925,7 @@ function openDlg(uid){
           <dt>סטטוס</dt><dd>${it.unreleased?'טרם יצא · '+esc(it.relLabel):(done?'נצפה':'לא נצפה')}</dd>
         </dl>
         <p>${esc(it.d || 'אין מידע נוסף זמין.')}</p>
+        <div class="rating-box" data-dlg-uid="${it.uid}"><span class="rating-lbl">הדירוג שלך${ratings[it.en] ? ' · ' + ratings[it.en] + '/5' : ''}</span>${starsHTML(it, true)}${ratingAgg[it.en] && ratingAgg[it.en].count ? `<span class="rating-avg">ממוצע הקהל: ★ ${(ratingAgg[it.en].sum/ratingAgg[it.en].count).toFixed(1)} מתוך 5 · ${ratingAgg[it.en].count} דירוגים</span>` : ''}</div>
         <div class="actions">
           ${it.unreleased?`<button class="btn" disabled>טרם יצא, אי אפשר לסמן</button>`:`<button class="btn primary" data-toggle="${it.uid}">${done?'בטל סימון נצפה':'סמן כנצפה'}</button>`}
           ${driveBtn(it)}${prev?`<button class="btn ghost" data-open="${prev.uid}">→ הקודם</button>`:''}
@@ -826,7 +990,7 @@ function renderEssential(){
         <div class="ess-main"><div class="ess-t">${esc(e.he || titleOf(f.it))} ${e.must?'<span class="must-badge">⭐ ממש חשוב</span>':''}${e.opt?'<span class="opt-badge">אופציונלי</span>':''}</div>
         <div class="ess-en">${esc(f.it.en)} · ${f.it.y}</div>
         ${e.note?`<div class="ess-note">${esc(e.note)}</div>`:''}${driveBtn(f.it,'drive-link')}</div>
-        <button class="ess-check" data-essential-check="${f.list.id}|${f.it.uid}" aria-pressed="${isDone}" aria-label="${isDone?'בטל סימון נצפה':'סמן כנצפה'}"><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg></button></div>`;
+        <button class="ess-check" data-essential-check="${f.list.id}::${f.it.uid}" aria-pressed="${isDone}" aria-label="${isDone?'בטל סימון נצפה':'סמן כנצפה'}"><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg></button></div>`;
     }).join('');
     return `<div class="ess-group">${esc(g.label)}</div>${rows}`;
   }).join('');
@@ -839,12 +1003,105 @@ function renderEssential(){
 }
 function openEssential(){ renderEssential(); if(!$('#essentialDlg').open) $('#essentialDlg').showModal(); }
 
+/* ============================== RATINGS ============================== */
+function ratingSlug(en){ return en.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'') + '-' + hash(en).toString(36); }
+function isWatchedAnywhere(en){ return DATA.some(l => l.titles.some(i => i.en === en && watched[l.id].has(i.uid))); }
+async function loadRatingAggregates(){
+  if(!cloudDb) return;
+  try{
+    const {collection, getDocs} = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js');
+    const snap = await getDocs(collection(cloudDb, 'ratings'));
+    snap.forEach(d => { const v = d.data(); if(v && v.en && v.count) ratingAgg[v.en] = {sum: v.sum || 0, count: v.count}; });
+    renderAll();
+  }catch(e){ /* aggregate not readable yet (rules) — own ratings still work */ }
+}
+async function pushRatingAggregate(en, value){
+  if(!cloudUser || !cloudDb) return;
+  try{
+    const {doc, runTransaction, serverTimestamp} = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js');
+    const slug = ratingSlug(en);
+    const aggRef = doc(cloudDb, 'ratings', slug);
+    const myRef = doc(cloudDb, 'ratings', slug, 'byUser', cloudUser.uid);
+    const result = await runTransaction(cloudDb, async tx => {
+      const aggSnap = await tx.get(aggRef), mySnap = await tx.get(myRef);
+      const prev = mySnap.exists() ? (mySnap.data().value || 0) : 0;
+      let sum = aggSnap.exists() ? (aggSnap.data().sum || 0) : 0;
+      let count = aggSnap.exists() ? (aggSnap.data().count || 0) : 0;
+      if(prev){ sum += value - prev; } else { sum += value; count += 1; }
+      tx.set(aggRef, {en, sum, count, updatedAt: serverTimestamp()});
+      tx.set(myRef, {value, updatedAt: serverTimestamp()});
+      return {sum, count};
+    });
+    ratingAgg[en] = result;
+    renderAll();
+    const box = document.querySelector('#dlg [data-dlg-uid]');
+    if(box && $('#dlg').open) openDlg(box.dataset.dlgUid);
+  }catch(e){ /* aggregate write failed (rules) — own rating is already saved */ }
+}
+function rateTitle(en, value, fromDlgUid){
+  if(!isWatchedAnywhere(en)){ toast('סמן כנצפה קודם, ורק אז אפשר לדרג'); return; }
+  if(!cloudUser){ toast('כדי לדרג צריך להתחבר עם Google'); signInGoogle(); return; }
+  ratings[en] = value; saveRatings();
+  renderAll();
+  if(fromDlgUid && $('#dlg').open) openDlg(fromDlgUid);
+  toast('דירגת ' + value + ' מתוך 5 ⭐');
+  pushRatingAggregate(en, value);
+}
+
+/* ============================== BACKUP & SHARE ============================== */
+function exportBackup(){
+  const data = {version: 2, exportedAt: new Date().toISOString(), watched: {}, ratings};
+  DATA.forEach(l => data.watched[l.id] = [...watched[l.id]]);
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = 'marvel-watchlist-backup.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  toast('הגיבוי הורד 💾');
+}
+async function importBackup(file){
+  try{
+    const data = JSON.parse(await file.text());
+    if(!data || typeof data !== 'object' || !data.watched) throw new Error('bad file');
+    let added = 0;
+    DATA.forEach(l => {
+      (data.watched[l.id] || []).forEach(uid => {
+        const c = convertUid(l.id, uid);
+        if(c && !watched[l.id].has(c)){ watched[l.id].add(c); added++; }
+      });
+      save(l.id);
+    });
+    if(data.ratings && typeof data.ratings === 'object'){
+      Object.entries(data.ratings).forEach(([en,v]) => { if(v>=1 && v<=5) ratings[en] = v; });
+      saveRatings();
+    }
+    renderAll();
+    toast('הייבוא הושלם — נוספו ' + added + ' כותרים ✅');
+  }catch(e){ toast('הקובץ לא תקין, הייבוא נכשל'); }
+}
+async function shareProgress(){
+  const lines = DATA.map(l => { const s = stats(l); return l.name + ': ' + s.pct + '% (' + s.done + '/' + s.total + ')'; });
+  const text = 'ההתקדמות שלי ברשימת מארוול 🦸\n' + lines.join('\n') + '\n' + totalText();
+  const url = 'https://marvel-list.onrender.com/';
+  if(navigator.share){
+    try{ await navigator.share({title: 'רשימת מארוול', text, url}); return; }catch(e){ if(e && e.name === 'AbortError') return; }
+  }
+  try{ await navigator.clipboard.writeText(text + '\n' + url); toast('ההתקדמות הועתקה, אפשר להדביק ולשתף 📋'); }
+  catch(e){ toast('השיתוף נכשל'); }
+}
+document.getElementById('exportBtn')?.addEventListener('click', exportBackup);
+document.getElementById('shareBtn')?.addEventListener('click', shareProgress);
+document.getElementById('importBtn')?.addEventListener('click', () => document.getElementById('importFile')?.click());
+document.getElementById('importFile')?.addEventListener('change', e => { const f = e.target.files[0]; if(f) importBackup(f); e.target.value = ''; });
+
 /* ============================== EVENTS ============================== */
 document.addEventListener('click', e => {
   if(e.target.closest('[data-drive]')) return;
+  const star = e.target.closest('[data-rate-val]');
+  if(star){ e.stopPropagation(); const box = star.closest('[data-dlg-uid]'); rateTitle(star.dataset.rateEn, parseInt(star.dataset.rateVal, 10), box ? box.dataset.dlgUid : null); return; }
   const t = e.target.closest('[data-check],[data-id],[data-switch],[data-jump],[data-toggle],[data-open],[data-close],[data-open-essential],[data-close-essential],[data-essential-check],.card,#goNext,#markNext,#fab,#resetF');
   if(!t) { if(e.target === $('#dlg')) $('#dlg').close(); if(e.target === $('#essentialDlg')) $('#essentialDlg').close(); return; }
-  if(t.dataset.essentialCheck){ const [lid, uid] = t.dataset.essentialCheck.split('|'); toggleAny(lid, uid); return; }
+  if(t.dataset.essentialCheck){ const [lid, uid] = t.dataset.essentialCheck.split('::'); toggleAny(lid, uid); return; }
   if('openEssential' in t.dataset){ openEssential(); return; }
   if('closeEssential' in t.dataset){ $('#essentialDlg').close(); return; }
   if(t.dataset.check){ e.stopPropagation(); toggle(t.dataset.check); return; }
@@ -918,6 +1175,6 @@ initCloud();
 </script>
 
 <script>
-(function(){var b=document.getElementById('hamburger');if(!b)return;function set(open){document.body.classList.toggle('menu-open',open);b.setAttribute('aria-expanded',open?'true':'false');}b.addEventListener('click',function(){set(!document.body.classList.contains('menu-open'));});document.addEventListener('click',function(e){if(!document.body.classList.contains('menu-open'))return;if(e.target.closest('#tabs .tab')||e.target.closest('[data-open-essential]'))set(false);});window.addEventListener('resize',function(){if(window.innerWidth>700)set(false);});})();
+(function(){var b=document.getElementById('hamburger');if(!b)return;function set(open){document.body.classList.toggle('menu-open',open);b.setAttribute('aria-expanded',open?'true':'false');}b.addEventListener('click',function(){set(!document.body.classList.contains('menu-open'));});document.addEventListener('click',function(e){if(!document.body.classList.contains('menu-open'))return;if(e.target.closest('#tabs .tab')||e.target.closest('[data-open-essential]')||e.target.closest('.tool-btn'))set(false);});window.addEventListener('resize',function(){if(window.innerWidth>700)set(false);});})();
 </script>
 </body></html>
