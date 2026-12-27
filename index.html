@@ -762,20 +762,20 @@ function openDlg(uid){
 /* en must match DATA titles so checkboxes sync with the main watched state. */
 const ESSENTIAL = [
  { label:'החובה של ה־MCU', items:[
-  {en:'Iron Man'},{en:'Iron Man 2', opt:true, note:'אופציונלי — כדי לראות את האלמנה השחורה בפעם הראשונה'},{en:'Thor'},{en:'Captain America: The First Avenger'},{en:'The Avengers'},
-  {en:'Captain America: The Winter Soldier', note:'ההיכרות הראשונה עם באקי כחייל החורף'},{en:'Guardians of the Galaxy'},{en:'Avengers: Age of Ultron'},
-  {en:'Ant-Man'},{en:'Captain America: Civil War', note:'ההופעה הראשונה של ספיידרמן והראשונה של אנטמן עם הנוקמים'},{en:'Doctor Strange'},{en:'Black Panther'},
-  {en:'Avengers: Infinity War', must:true},{en:'Ant-Man and the Wasp'},{en:'Avengers: Endgame', must:true},
+  {en:'Iron Man', note:'הסרט הראשון של ה־MCU — טוני סטארק הופך לאיירון מן'},{en:'Iron Man 2', opt:true, note:'אופציונלי — כדי לראות את האלמנה השחורה בפעם הראשונה'},{en:'Thor', note:'ההיכרות עם ת\'ור, לוקי ואסגארד'},{en:'Captain America: The First Avenger', note:'ההיכרות עם סטיב רוג\'רס ובאקי, והטסרקט'},{en:'The Avengers', note:'הנוקמים מתאחדים לראשונה מול לוקי'},
+  {en:'Captain America: The Winter Soldier', note:'ההיכרות הראשונה עם באקי כחייל החורף'},{en:'Guardians of the Galaxy', note:'ההיכרות עם שומרי הגלקסיה ואבן כוח'},{en:'Avengers: Age of Ultron', note:'ההופעה הראשונה של וונדה, פייטרו וויז\'ן'},
+  {en:'Ant-Man', note:'ההיכרות עם סקוט לאנג וממלכת הקוונטים'},{en:'Captain America: Civil War', note:'ההופעה הראשונה של ספיידרמן והראשונה של אנטמן עם הנוקמים'},{en:'Doctor Strange', note:'ההיכרות עם סטריינג\', הקסם ואבן הזמן'},{en:'Black Panther', note:'ההיכרות עם וואקנדה וטצ\'אלה כמלך'},
+  {en:'Avengers: Infinity War', must:true, note:'תאנוס אוסף את אבני האינסוף ועושה את הסנאפ'},{en:'Ant-Man and the Wasp', note:'ממלכת הקוונטים — המפתח למסע בזמן באנדגיים'},{en:'Avengers: Endgame', must:true, note:'הסיום של סאגת האינסוף — טוני וסטיב נפרדים'},
   {en:'Spider-Man: No Way Home', must:true, note:'הסרט שפתח את המולטיוורס'}]},
  { label:'סדרות והמשכים חשובים', items:[
   {en:'Loki Season 1', must:true, note:'הכי חשוב להבנת המולטיוורס וה־TVA'},
-  {en:'Loki Season 2', must:true},
+  {en:'Loki Season 2', must:true, note:'לוקי מחזיק את כל צירי הזמן — אל הסיפורים'},
   {en:'Thor: Love and Thunder', opt:true, note:'אופציונלי — להכיר את לאב, הבת החדשה של ת\'ור'},
   {en:'Shang-Chi and the Legend of the Ten Rings', note:'עשר הטבעות שולחות אות'},
-  {en:'Black Panther: Wakanda Forever'},
-  {en:'The Fantastic Four: First Steps', he:'4 המופלאים: צעדים ראשונים'},
-  {en:'Thunderbolts*'},
-  {en:'WandaVision', must:true},
+  {en:'Black Panther: Wakanda Forever', note:'שורי הופכת לפנתר השחור, וההיכרות עם נאמור'},
+  {en:'The Fantastic Four: First Steps', he:'4 המופלאים: צעדים ראשונים', note:'ההיכרות עם 4 המופלאים — ודום מופיע בסוף'},
+  {en:'Thunderbolts*', note:'הנוקמים החדשים נוצרים, וההיכרות עם הסנטרי'},
+  {en:'WandaVision', must:true, note:'וונדה הופכת למכשפת הארגמן'},
   {en:'Doctor Strange in the Multiverse of Madness', must:true, note:'מסביר מה זה אינקרשן'},
   {en:'Agatha All Along', opt:true, note:'אופציונלי אבל עדיף — חובה לפני סיקרט וורס'},
   {en:'VisionQuest', opt:true, note:'אופציונלי אבל עדיף — חובה לפני סיקרט וורס. אולטרון חוזר, וסוגר את סיפור הילדים של וונדה'}]},
@@ -785,8 +785,8 @@ const ESSENTIAL = [
   {en:'X-Men: First Class', opt:true, note:'אופציונלי — רקע לצעירים, עוזר להבין את הסרט הבא'},
   {en:'X-Men: Days of Future Past', note:'מחבר את שני הדורות ומאפס את ציר הזמן'},
   {en:'Logan', note:'הסיום של וולברין — חשוב לפני דדפול ווולברין'},
-  {en:'Deadpool'},
-  {en:'Deadpool 2'},
+  {en:'Deadpool', note:'ההיכרות עם דדפול'},
+  {en:'Deadpool 2', note:'ההופעה הראשונה של כייבל ודומינו'},
   {en:'Deadpool & Wolverine', note:'מחבר את האקס־מן והדדפול ל־MCU'}]}
 ];
 const MUST_EN = new Set(ESSENTIAL.flatMap(g => g.items.filter(i => i.must).map(i => i.en)));
