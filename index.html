@@ -265,6 +265,41 @@ body.menu-open .hamburger span:nth-child(3){transform:translateY(-8px) rotate(-4
   body.menu-open .tabs{display:flex;flex-direction:column;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px;margin-block:10px}
   body.menu-open .tab{width:100%;justify-content:space-between;padding:13px 16px}
 }
+
+/* Share: dialog + public stats page (?share=...) */
+#shareDlg{width:min(440px,calc(100vw - 24px))}
+.share-box{padding:26px 24px 22px;display:flex;flex-direction:column;gap:12px;text-align:center}
+.share-box h2{margin:0;font-size:1.35rem;font-weight:800}
+.share-box p{margin:0;color:var(--muted);font-size:.93rem}
+.share-wa{font-family:var(--font-varela);display:block;background:#25d366;color:#06281a;text-decoration:none;border-radius:999px;padding:14px 20px;font-weight:800;font-size:1.02rem;transition:.18s}
+.share-wa:hover{transform:translateY(-1px);box-shadow:0 10px 26px rgba(37,211,102,.35)}
+.share-copy{font-family:var(--font-varela);background:var(--surface2);border:1px solid var(--line);border-radius:999px;padding:12px 20px;font-weight:700}
+.share-copy:hover{border-color:#50506a}
+.share-link{font-size:.72rem;color:var(--muted);word-break:break-all;direction:ltr;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;max-height:64px;overflow:auto}
+#sharePage{max-width:760px;margin:0 auto;padding:28px 4px 60px}
+.sp-card{background:linear-gradient(160deg,var(--surface),var(--bg2));border:1px solid var(--line);border-radius:22px;padding:30px 26px;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.sp-kicker{color:var(--gold);font-weight:800;font-size:.8rem;letter-spacing:.08em;text-align:center}
+.sp-title{margin:6px 0 2px;text-align:center;font-size:clamp(1.5rem,4.5vw,2.1rem);font-weight:800;line-height:1.25;text-wrap:balance}
+.sp-date{text-align:center;color:var(--muted);font-size:.88rem;margin-bottom:20px}
+.sp-ring-wrap{display:flex;justify-content:center;margin-block:6px 4px}
+.sp-total{text-align:center;font-size:1.08rem;margin-bottom:22px}
+.sp-total b{color:var(--gold)}
+.sp-tabs{display:flex;flex-direction:column;gap:14px;margin-block:18px}
+.sp-tab-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-weight:700}
+.sp-tab-head .sp-pct{font-family:var(--font-display);direction:ltr;color:var(--gold)}
+.sp-tab-sub{color:var(--muted);font-size:.86rem}
+.sp-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-block:18px}
+.sp-mini{background:var(--surface2);border:1px solid var(--line);border-radius:16px;padding:16px}
+.sp-mini .sp-lbl{color:var(--muted);font-size:.82rem;font-weight:700;margin-bottom:4px}
+.sp-mini .sp-big{font-size:1.35rem;font-weight:800}
+.sp-mini .sp-stars{color:var(--gold);letter-spacing:2px}
+.sp-top{margin:8px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.sp-top li{display:flex;justify-content:space-between;gap:10px}
+.sp-top .sp-stars{color:var(--gold);white-space:nowrap}
+.sp-cta{font-family:var(--font-varela);display:block;text-align:center;background:linear-gradient(135deg,var(--red),#a3151a);color:#fff;text-decoration:none;border-radius:999px;padding:16px 22px;font-weight:800;font-size:1.08rem;margin-top:24px;box-shadow:0 12px 34px rgba(230,36,41,.4);transition:.18s}
+.sp-cta:hover{transform:translateY(-2px);box-shadow:0 16px 40px rgba(230,36,41,.55)}
+.sp-note{text-align:center;color:var(--muted);font-size:.8rem;margin-top:14px}
+@media (max-width:700px){.sp-grid{grid-template-columns:1fr}.sp-card{padding:24px 18px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
 </head><body>
@@ -344,6 +379,8 @@ body.menu-open .hamburger span:nth-child(3){transform:translateY(-8px) rotate(-4
 <div class="toast" id="toast" role="status"></div>
 <dialog id="dlg" aria-label="פרטי כותר"></dialog>
 <dialog id="essentialDlg" aria-label="הרשימה החשובה לפני דומסדיי"></dialog>
+<dialog id="shareDlg" aria-label="שיתוף התקדמות"></dialog>
+<main id="sharePage" dir="rtl" lang="he" hidden></main>
 
 <script>
 /* ============================== DATA (separate from UI) ============================== */
@@ -419,7 +456,7 @@ const DATA = [
   {t:'ארבעת המופלאים: צעדים ראשונים', en:'The Fantastic Four: First Steps', y:2025, k:'movie', d:'ארבעת המופלאים נתקלים בגלקטוס.'},
   {t:'וונדר מן - Wonder Man (סדרה)', en:'Wonder Man', y:2026, k:'series', s:'עונה 1 · 8 פרקים', d:'סימון וויליאמס, שחקן שאפתן עם כוחות על. יצאה ב-27 בינואר 2026.'},
   {t:'ספיידרמן: יום חדש ', en:'Spider-Man: Brand New Day', y:2026, k:'movie', d:'הסרט החדש של פיטר פרקר. יצא ב-31 ביולי 2026.'},
-  {t:'המעניש: הרג אחרון (ספיישל)', en:'The Punisher: One Last Kill', y:2026, k:'special', d:'ספיישל של פרנק קסל, המעניש, לפני יום הדין.'},
+  {t:'המעניש: הרג אחרון (ספיישל אופציונלי)', en:'The Punisher: One Last Kill', y:2026, k:'special', tag:'אופציונלי', d:'ספיישל של פרנק קסל, המעניש, לפני יום הדין.'},
   {t:'הנוקמים: יום הדין - Avengers: Doomsday', en:'Avengers: Doomsday', y:2026, k:'movie', d:'סרט הנוקמים הגדול. יצא ב-18 בדצמבר 2026.'},
   {t:'דרדוויל נולד מחדש עונה 3 ', en:'Daredevil: Born Again Season 3', y:2027, k:'series', s:'עונה 3', rel:'2027-03-01', relLabel:'מרץ 2027', d:'העונה השלישית, מתוכננת כעונה האחרונה. עדיין לא יצאה.'},
   {t:'הנוקמים: מלחמות סודיות (Avengers: Secret Wars)', en:'Avengers: Secret Wars', y:2027, k:'movie', rel:'2027-12-17', relLabel:'17 בדצמבר 2027', d:'סרט הנוקמים הבא אחרי יום הדין. עדיין לא יצא.'},
@@ -467,7 +504,7 @@ const DATA = [
   {t:'המעניש – עונה 2', en:'The Punisher Season 2', y:2019, k:'series', s:'עונה 2', fr:'המעניש', d:'פרנק קסל ומשימה חדשה.'},
   {t:'ג\'סיקה ג\'ונס – עונה 3', en:'Jessica Jones Season 3', y:2019, k:'series', s:'עונה 3', fr:'ג\'סיקה ג\'ונס', d:'העונה האחרונה של ג\'סיקה ג\'ונס.'},
   {t:'דרדוויל נולד מחדש עונות 1 2 3', en:'Daredevil: Born Again Seasons 1-3', y:2025, k:'series', s:'עונות 1–3', fr:'דרדוויל: נולד מחדש', rel:'2027-03-01', relLabel:'עונה 3 במרץ 2027', partial:true, d:'שתי עונות כבר יצאו (2025 ו-2026). עונה 3 עדיין לא יצאה.'},
-  {t:'המעניש: הרג אחרון (ספיישל)', en:'The Punisher: One Last Kill', y:2026, k:'special', fr:'המעניש', d:'ספיישל של פרנק קסל, המעניש, לפני יום הדין.'}]}
+  {t:'המעניש: הרג אחרון (ספיישל אופציונלי)', en:'The Punisher: One Last Kill', y:2026, k:'special', fr:'המעניש', tag:'אופציונלי', d:'ספיישל של פרנק קסל, המעניש, לפני יום הדין.'}]}
 ]},
 { id:'other', name:'סדרות וסרטים אחרים', full:'סדרות וסרטים אחרים במארוול', hue:160, groups:[
  { key:'sony', label:'ספיידרמן וסוני', items:[
@@ -1079,15 +1116,125 @@ async function importBackup(file){
     toast('הייבוא הושלם — נוספו ' + added + ' כותרים ✅');
   }catch(e){ toast('הקובץ לא תקין, הייבוא נכשל'); }
 }
-async function shareProgress(){
-  const lines = DATA.map(l => { const s = stats(l); return l.name + ': ' + s.pct + '% (' + s.done + '/' + s.total + ')'; });
-  const text = 'ההתקדמות שלי ברשימת מארוול 🦸\n' + lines.join('\n') + '\n' + totalText();
-  const url = 'https://marvel-list.onrender.com/';
-  if(navigator.share){
-    try{ await navigator.share({title: 'רשימת מארוול', text, url}); return; }catch(e){ if(e && e.name === 'AbortError') return; }
+/* Share progress: snapshot stats encoded in the URL (?share=base64url JSON),
+   so the stats page works for anyone, no DB/rules needed. */
+function b64urlEncode(str){
+  const bytes = new TextEncoder().encode(str);
+  let bin = ''; bytes.forEach(b => bin += String.fromCharCode(b));
+  return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+function b64urlDecode(code){
+  const b64 = code.replace(/-/g,'+').replace(/_/g,'/');
+  const bin = atob(b64 + '='.repeat((4 - b64.length % 4) % 4));
+  const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+  return new TextDecoder().decode(bytes);
+}
+function buildSharePayload(){
+  const total = totalStats();
+  const tabs = DATA.map(l => {
+    const st = stats(l), nx = nextUp(l);
+    return {id:l.id, name:l.name, full:l.full, done:st.done, total:st.total, pct:st.pct,
+            next: nx ? titleOf(nx) : null};
+  });
+  const vals = Object.entries(ratings).filter(([,v]) => v>=1 && v<=5);
+  const top = vals.slice().sort((a,b) => b[1]-a[1]).slice(0,5).map(([en,v]) => {
+    const f = findTitle(en); return {t: f ? titleOf(f.it) : en, v};
+  });
+  const mcuNext = tabs.find(t => t.id==='mcu');
+  return {v:1,
+    n: (cloudUser && (cloudUser.displayName || '')) || null,
+    d: new Date().toISOString().slice(0,10),
+    total, tabs,
+    ratings:{count: vals.length,
+             avg: vals.length ? Math.round(vals.reduce((a,[,v])=>a+v,0)/vals.length*10)/10 : null,
+             top},
+    next: (mcuNext && mcuNext.next) || (tabs.find(t=>t.next)||{}).next || null};
+}
+function shareUrl(payload){
+  const base = (location.protocol==='http:' || location.protocol==='https:')
+    ? location.origin + location.pathname
+    : 'https://marvel-list.onrender.com/';
+  return base + '?share=' + b64urlEncode(JSON.stringify(payload));
+}
+function shareProgress(){
+  const payload = buildSharePayload();
+  const url = shareUrl(payload);
+  const who = payload.n ? 'ההתקדמות של ' + payload.n : 'ההתקדמות שלי';
+  const text = 'ראה את ' + who + ' במארוול 🦸\nצפיתי ב־' + payload.total.done + ' מתוך ' + payload.total.total +
+    ' כותרים (' + payload.total.pct + '%)\n' + url;
+  const wa = 'https://wa.me/?text=' + encodeURIComponent(text);
+  const dlg = document.getElementById('shareDlg');
+  dlg.innerHTML = `<button class="x" data-close-share aria-label="סגור">✕</button>
+    <div class="share-box">
+      <h2>שתף התקדמות 🦸</h2>
+      <p>צפית ב־<b>${payload.total.done}</b> מתוך <b>${payload.total.total}</b> כותרי מארוול (${payload.total.pct}%).<br>
+      הקישור פותח דף סטטיסטיקות אישי שלך — כל מי שיקבל אותו יראה את ההתקדמות שלך.</p>
+      <a class="share-wa" href="${wa}" target="_blank" rel="noopener">💬 שלח בוואטסאפ</a>
+      <button class="share-copy" type="button" id="shareCopyBtn">📋 העתק קישור</button>
+      <div class="share-link">${esc(url)}</div>
+    </div>`;
+  dlg.querySelector('[data-close-share]').addEventListener('click', () => dlg.close());
+  dlg.querySelector('#shareCopyBtn').addEventListener('click', async () => {
+    try{ await navigator.clipboard.writeText(url); toast('הקישור הועתק 📋'); }
+    catch(e){ toast('ההעתקה נכשלה — אפשר להעתיק מהתיבה'); }
+  });
+  if(!dlg.open) dlg.showModal();
+}
+/* Public stats page rendered from ?share= payload. Returns true if share mode. */
+function renderSharePage(){
+  const code = new URLSearchParams(location.search).get('share');
+  if(!code) return false;
+  let p = null;
+  try{ p = JSON.parse(b64urlDecode(code)); }catch(e){}
+  const num = (x, max) => Math.max(0, Math.min(max, Math.round(Number(x) || 0)));
+  const page = document.getElementById('sharePage');
+  document.getElementById('app').hidden = true;
+  document.querySelectorAll('.fab-essential,#fab').forEach(el => el.hidden = true);
+  page.hidden = false;
+  if(!p || !p.total || !Array.isArray(p.tabs)){
+    page.innerHTML = `<div class="sp-card"><div class="sp-title">הקישור לא תקין 😕</div>
+      <p class="sp-date">אולי הקישור נקטע בהעתקה. נסו לבקש קישור חדש.</p>
+      <a class="sp-cta" href="./">לרשימת מארוול 🦸</a></div>`;
+    return true;
   }
-  try{ await navigator.clipboard.writeText(text + '\n' + url); toast('ההתקדמות הועתקה, אפשר להדביק ולשתף 📋'); }
-  catch(e){ toast('השיתוף נכשל'); }
+  const total = {done:num(p.total.done,100000), total:num(p.total.total,100000), pct:num(p.total.pct,100)};
+  const name = typeof p.n === 'string' && p.n.trim() ? p.n.trim().slice(0,60) : null;
+  const dateStr = /^\d{4}-\d{2}-\d{2}$/.test(p.d||'') ? p.d.split('-').reverse().join('.') : null;
+  const C = 2*Math.PI*54;
+  const tabsHTML = p.tabs.slice(0,8).map(t => {
+    const done = num(t.done,100000), tot = num(t.total,100000), pct = num(t.pct,100);
+    return `<div><div class="sp-tab-head"><span>${esc(String(t.full||t.name||'').slice(0,60))}</span><span class="sp-pct">${pct}%</span></div>
+      <div class="bar"><i style="width:${pct}%"></i></div>
+      <div class="sp-tab-sub">${done} נצפו מתוך ${tot}${t.next ? ' · הבא לצפייה: ' + esc(String(t.next).slice(0,80)) : ''}</div></div>`;
+  }).join('');
+  const r = (p.ratings && typeof p.ratings==='object') ? p.ratings : {};
+  const rCount = num(r.count,100000);
+  const rAvg = rCount && Number(r.avg)>=1 && Number(r.avg)<=5 ? Number(r.avg).toFixed(1) : null;
+  const top = Array.isArray(r.top) ? r.top.slice(0,5) : [];
+  const topHTML = top.length ? `<ul class="sp-top">${top.map(x =>
+    `<li><span>${esc(String(x.t||'').slice(0,80))}</span><span class="sp-stars">${'★'.repeat(num(x.v,5))}</span></li>`).join('')}</ul>` : '';
+  document.title = (name ? 'ההתקדמות של ' + name : 'ההתקדמות במארוול') + ' | רשימת מארוול';
+  page.innerHTML = `<div class="sp-card">
+    <div class="sp-kicker">רשימת מארוול · MARVEL WATCHLIST</div>
+    <h1 class="sp-title">${name ? 'ההתקדמות של ' + esc(name) + ' במארוול 🦸' : 'ההתקדמות במארוול 🦸'}</h1>
+    ${dateStr ? `<div class="sp-date">נכון ל־${dateStr}</div>` : ''}
+    <div class="sp-ring-wrap"><div class="ring"><svg viewBox="0 0 132 132"><circle cx="66" cy="66" r="54" fill="none" stroke="var(--surface2)" stroke-width="12"/>
+      <circle cx="66" cy="66" r="54" fill="none" stroke="url(#gsp)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-total.pct/100)}"/>
+      <defs><linearGradient id="gsp" x1="0" x2="1"><stop offset="0" stop-color="#e62429"/><stop offset="1" stop-color="#f2b84b"/></linearGradient></defs></svg>
+      <div class="num">${total.pct}%</div></div></div>
+    <div class="sp-total">נצפו <b>${total.done}</b> מתוך <b>${total.total}</b> כותרי מארוול</div>
+    <div class="sp-tabs">${tabsHTML}</div>
+    <div class="sp-grid">
+      <div class="sp-mini"><div class="sp-lbl">⭐ דירוגים</div>
+        ${rCount ? `<div class="sp-big">${rAvg} <span class="sp-stars">★</span></div><div class="sp-tab-sub">ממוצע מ־${rCount} כותרים שדורגו</div>${topHTML}`
+                 : '<div class="sp-tab-sub">עדיין לא דורגו כותרים</div>'}</div>
+      <div class="sp-mini"><div class="sp-lbl">⏭ הבא לצפייה</div>
+        <div class="sp-big" style="font-size:1.1rem">${p.next ? esc(String(p.next).slice(0,80)) : 'הכל נצפה! 🎉'}</div></div>
+    </div>
+    <a class="sp-cta" href="./">🦸 לרשימת מארוול — התחילו לעקוב גם אתם</a>
+    <div class="sp-note">סדר הצפייה המלא של מארוול בעברית, עם מעקב התקדמות ודירוגים. הסה״כ לא כולל את לשונית ״סדרות וסרטים אחרים״.</div>
+  </div>`;
+  return true;
 }
 document.getElementById('exportBtn')?.addEventListener('click', exportBackup);
 document.getElementById('shareBtn')?.addEventListener('click', shareProgress);
@@ -1100,7 +1247,7 @@ document.addEventListener('click', e => {
   const star = e.target.closest('[data-rate-val]');
   if(star){ e.stopPropagation(); const box = star.closest('[data-dlg-uid]'); rateTitle(star.dataset.rateEn, parseInt(star.dataset.rateVal, 10), box ? box.dataset.dlgUid : null); return; }
   const t = e.target.closest('[data-check],[data-id],[data-switch],[data-jump],[data-toggle],[data-open],[data-close],[data-open-essential],[data-close-essential],[data-essential-check],.card,#goNext,#markNext,#fab,#resetF');
-  if(!t) { if(e.target === $('#dlg')) $('#dlg').close(); if(e.target === $('#essentialDlg')) $('#essentialDlg').close(); return; }
+  if(!t) { if(e.target === $('#dlg')) $('#dlg').close(); if(e.target === $('#essentialDlg')) $('#essentialDlg').close(); if(e.target === $('#shareDlg')) $('#shareDlg').close(); return; }
   if(t.dataset.essentialCheck){ const [lid, uid] = t.dataset.essentialCheck.split('::'); toggleAny(lid, uid); return; }
   if('openEssential' in t.dataset){ openEssential(); return; }
   if('closeEssential' in t.dataset){ $('#essentialDlg').close(); return; }
@@ -1140,9 +1287,11 @@ document.documentElement.dir = 'rtl';
 const initial = location.hash.slice(1);
 if(DATA.some(l => l.id === initial)) state.list = initial;
 else { const savedTab = loadActiveTab(); if(DATA.some(l => l.id === savedTab)) state.list = savedTab; }
-renderAll();
-fetch('posters.json').then(r => r.ok ? r.json() : {}).then(d => { if(d && typeof d === 'object'){ POSTERS = d; renderAll(); } }).catch(() => {});
-initCloud();
+if(!renderSharePage()){
+  renderAll();
+  fetch('posters.json').then(r => r.ok ? r.json() : {}).then(d => { if(d && typeof d === 'object'){ POSTERS = d; renderAll(); } }).catch(() => {});
+  initCloud();
+}
 // PWA install: button always visible unless already installed
 (function(){
   const installBtn = document.getElementById('installBtn');
