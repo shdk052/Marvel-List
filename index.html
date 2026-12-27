@@ -582,12 +582,12 @@ const DATA = [
 ];
 /* OLD_ORDER: title order per list BEFORE the 2026-12-27 update, when uid was listId+':'+position.
    New uid is stable: listId+'|'+en. convertUid migrates old numeric uids (localStorage, cloud, import). */
-const OLD_ORDER = {"mcu": ["Iron Man", "The Incredible Hulk", "Iron Man 2", "Thor", "Captain America: The First Avenger", "The Avengers", "Iron Man 3", "Thor: The Dark World", "Captain America: The Winter Soldier", "Guardians of the Galaxy", "Avengers: Age of Ultron", "Ant-Man", "Captain America: Civil War", "Doctor Strange", "Guardians of the Galaxy Vol. 2", "Spider-Man: Homecoming", "Thor: Ragnarok", "Black Panther", "Avengers: Infinity War", "Ant-Man and the Wasp", "Captain Marvel", "Avengers: Endgame", "Spider-Man: Far From Home", "WandaVision", "Doctor Strange in the Multiverse of Madness", "Agatha All Along", "VisionQuest", "The Falcon and the Winter Soldier", "Black Widow", "Eternals", "What If...? Season 1", "What If...? Season 2", "What If...? Season 3", "Shang-Chi and the Legend of the Ten Rings", "Daredevil: Born Again Season 1", "Daredevil: Born Again Season 2", "Hawkeye", "Echo", "Spider-Man: No Way Home", "Moon Knight", "Ms. Marvel", "Thor: Love and Thunder", "I Am Groot Season 1", "I Am Groot Season 2", "She-Hulk: Attorney at Law", "Black Panther: Wakanda Forever", "The Guardians of the Galaxy Holiday Special", "Ant-Man and the Wasp: Quantumania", "Loki Season 1", "Loki Season 2", "Guardians of the Galaxy Vol. 3", "Secret Invasion", "The Marvels", "Deadpool & Wolverine", "Captain America: Brave New World", "Thunderbolts*", "Ironheart", "The Fantastic Four: First Steps", "Wonder Man", "Spider-Man: Brand New Day", "Avengers: Doomsday", "Daredevil: Born Again Season 3", "Avengers: Secret Wars", "X-Men (MCU)", "Ghost Rider", "Black Panther 3"], "xmen": ["X-Men: First Class", "X-Men Origins: Wolverine", "X-Men", "X2", "X-Men: The Last Stand", "The Wolverine", "X-Men: Days of Future Past", "X-Men: Apocalypse", "Dark Phoenix", "Deadpool", "Deadpool 2", "The New Mutants", "Logan", "Deadpool & Wolverine"], "defenders": ["Daredevil Season 1", "Jessica Jones Season 1", "Daredevil Season 2", "Luke Cage Season 1", "Iron Fist Season 1", "The Defenders", "The Punisher Season 1", "Jessica Jones Season 2", "Luke Cage Season 2", "Iron Fist Season 2", "Daredevil Season 3", "The Punisher Season 2", "Jessica Jones Season 3", "Daredevil: Born Again Seasons 1-3"]};
+const OLD_ORDER = {"mcu": ["Iron Man", "The Incredible Hulk", "Iron Man 2", "Thor", "Captain America: The First Avenger", "The Avengers", "Iron Man 3", "Thor: The Dark World", "Captain America: The Winter Soldier", "Guardians of the Galaxy", "Avengers: Age of Ultron", "Ant-Man", "Captain America: Civil War", "Doctor Strange", "Guardians of the Galaxy Vol. 2", "Spider-Man: Homecoming", "Thor: Ragnarok", "Black Panther", "Avengers: Infinity War", "Ant-Man and the Wasp", "Captain Marvel", "Avengers: Endgame", "Spider-Man: Far From Home", "WandaVision", "Doctor Strange in the Multiverse of Madness", "Agatha All Along", "VisionQuest", "The Falcon and the Winter Soldier", "Black Widow", "Eternals", "What If...? Season 1", "What If...? Season 2", "What If...? Season 3", "Shang-Chi and the Legend of the Ten Rings", "Daredevil: Born Again Season 1", "Daredevil: Born Again Season 2", "Hawkeye", "Echo", "Spider-Man: No Way Home", "Moon Knight", "Ms. Marvel", "Thor: Love and Thunder", "I Am Groot Season 1", "I Am Groot Season 2", "She-Hulk: Attorney at Law", "Black Panther: Wakanda Forever", "The Guardians of the Galaxy Holiday Special", "Ant-Man and the Wasp: Quantumania", "Loki Season 1", "Loki Season 2", "Guardians of the Galaxy Vol. 3", "Secret Invasion", "The Marvels", "Deadpool & Wolverine", "Captain America: Brave New World", "Thunderbolts*", "Ironheart", "The Fantastic Four: First Steps", "Wonder Man", "Spider-Man: Brand New Day", "Avengers: Doomsday", "Daredevil: Born Again Season 3", "Avengers: Secret Wars", "X-Men (MCU)", "Ghost Rider (2028)", "Black Panther 3"], "xmen": ["X-Men: First Class", "X-Men Origins: Wolverine", "X-Men", "X2", "X-Men: The Last Stand", "The Wolverine", "X-Men: Days of Future Past", "X-Men: Apocalypse", "Dark Phoenix", "Deadpool", "Deadpool 2", "The New Mutants", "Logan", "Deadpool & Wolverine"], "defenders": ["Daredevil Season 1", "Jessica Jones Season 1", "Daredevil Season 2", "Luke Cage Season 1", "Iron Fist Season 1", "The Defenders", "The Punisher Season 1", "Jessica Jones Season 2", "Luke Cage Season 2", "Iron Fist Season 2", "Daredevil Season 3", "The Punisher Season 2", "Jessica Jones Season 3", "Daredevil: Born Again Seasons 1-3"]};
 function convertUid(listId, uid){
   if(typeof uid !== 'string') return null;
   if(uid.indexOf('|') !== -1) return uid.indexOf(listId + '|') === 0 ? uid : null;
   const m = uid.match(/^([^:]+):(\d+)$/);
-  if(!m) return null;
+  if(!m || m[1] !== listId) return null;
   const en = (OLD_ORDER[listId] || [])[parseInt(m[2], 10) - 1];
   return en ? listId + '|' + en : null;
 }
@@ -661,7 +661,7 @@ const DRIVE_LINKS = {
  'The Amazing Spider-Man 2':'https://drive.google.com/file/d/13GbmyauAA8SiGphnVgIaW7IYx48AnJ0K/view?usp=drivesdk',
  'Big Hero 6':'https://drive.google.com/file/d/1sWqSu-S0Ggr03QtOxlVvRn5SEiJKMl_p/view?usp=drivesdk'
 };
-function driveBtn(it, cls){ const u = DRIVE_LINKS[it.en]; return u ? `<a class="${cls||'drive-btn'}" data-drive href="${u}" target="_blank" rel="noopener">▶ צפה בדרייב</a>` : ''; }
+function driveBtn(it, cls){ const u = DRIVE_LINKS[it.en]; return u ? `<a class="${cls||'drive-btn'}" data-drive href="${esc(u)}" target="_blank" rel="noopener">▶ צפה בדרייב</a>` : ''; }
 
 /* ============================== GOOGLE SIGN-IN (Firebase) ==============================
    Active: project bip-bip-app, Google provider, authorized domain shdk052.github.io,
@@ -688,22 +688,35 @@ function renderAuth(){
   }
 }
 document.getElementById('googleBanner')?.addEventListener('click', signInGoogle);
+async function ensureFirebaseApp(){
+  const {initializeApp, getApps} = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js');
+  return getApps().length ? getApps()[0] : initializeApp(FIREBASE_CONFIG);
+}
 async function signInGoogle(){
   if(!FIREBASE_CONFIG){ toast('ההתחברות עם Google עוד לא הופעלה — צריך להשלים הגדרת Firebase'); return; }
   try{
-    const {getAuth, GoogleAuthProvider, signInWithPopup} = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js');
-    await signInWithPopup(getAuth(), new GoogleAuthProvider());
+    const app = await ensureFirebaseApp();
+    const {getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect} = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js');
+    try{ await signInWithPopup(getAuth(app), new GoogleAuthProvider()); }
+    catch(e){
+      if(e && (e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment')){
+        await signInWithRedirect(getAuth(app), new GoogleAuthProvider());
+      } else throw e;
+    }
   }catch(e){ toast('ההתחברות נכשלה, נסה שוב'); }
 }
 function queueCloudSave(){
   if(!cloudUser || !cloudDb) return;
+  const uid = cloudUser.uid;
   clearTimeout(cloudSaveTimer);
   cloudSaveTimer = setTimeout(async () => {
+    if(!cloudUser || cloudUser.uid !== uid) return; /* account changed meanwhile */
     try{
       const {doc, setDoc, serverTimestamp} = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js');
       const data = { activeTab: state.list, updatedAt: serverTimestamp() };
-      DATA.forEach(l => data[l.id] = [...watched[l.id]]); data.ratings = ratings;
-      await setDoc(doc(cloudDb, 'users', cloudUser.uid), data, {merge:true});
+      DATA.forEach(l => data[l.id] = [...watched[l.id]]);
+      data.ratings = ratings; data.ratingsMeta = ratingsMeta; data.deleted = deletedMarks;
+      await setDoc(doc(cloudDb, 'users', uid), data, {merge:true});
     }catch(e){}
   }, 600);
 }
@@ -711,21 +724,41 @@ async function initCloud(){
   renderAuth();
   if(!FIREBASE_CONFIG) return;
   try{
-    const {initializeApp} = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js');
     const {getAuth, onAuthStateChanged} = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js');
     const {getFirestore, doc, getDoc} = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js');
-    const app = initializeApp(FIREBASE_CONFIG);
+    const app = await ensureFirebaseApp();
     cloudDb = getFirestore(app);
     loadRatingAggregates();
     onAuthStateChanged(getAuth(app), async user => {
       authKnown = true; cloudUser = user; renderAuth();
-      if(!user) return;
+      if(!user){ clearTimeout(cloudSaveTimer); return; }
+      loadRatingAggregates(); /* retry now that auth may allow reading aggregates */
       try{
         const snap = await getDoc(doc(cloudDb, 'users', user.uid));
+        if(!cloudUser || cloudUser.uid !== user.uid) return; /* signed out / switched meanwhile */
         if(snap.exists()){
           const d = snap.data();
-          DATA.forEach(l => { (d[l.id]||[]).forEach(uid => { const c = convertUid(l.id, uid); if(c) watched[l.id].add(c); }); save(l.id); });
-          if(d.ratings && typeof d.ratings === 'object'){ Object.entries(d.ratings).forEach(([en,v]) => { if(v>=1 && v<=5) ratings[en] = v; }); saveRatings(); }
+          /* Tombstones first: a title unmarked on another device must stay unmarked. */
+          if(d.deleted && typeof d.deleted === 'object' && !Array.isArray(d.deleted)){
+            Object.entries(d.deleted).forEach(([uid, ts]) => {
+              if(typeof ts === 'number' && ts > (deletedMarks[uid] || 0)) deletedMarks[uid] = ts;
+            });
+            saveDeleted();
+          }
+          DATA.forEach(l => {
+            (Array.isArray(d[l.id]) ? d[l.id] : []).forEach(uid => { const c = convertUid(l.id, uid); if(c) watched[l.id].add(c); });
+            watched[l.id].forEach(uid => { if(deletedMarks[uid]) watched[l.id].delete(uid); });
+            save(l.id);
+          });
+          if(d.ratings && typeof d.ratings === 'object' && !Array.isArray(d.ratings)){
+            const cm = (d.ratingsMeta && typeof d.ratingsMeta === 'object' && !Array.isArray(d.ratingsMeta)) ? d.ratingsMeta : {};
+            Object.entries(d.ratings).forEach(([en,v]) => {
+              if(Number.isInteger(v) && v>=1 && v<=5 && (cm[en] || 0) >= (ratingsMeta[en] || 0)){
+                ratings[en] = v; if(cm[en]) ratingsMeta[en] = cm[en];
+              }
+            });
+            saveRatings();
+          }
           renderAll();
         }
         queueCloudSave();
@@ -738,9 +771,21 @@ async function initCloud(){
 
 /* ============================== STATE & STORAGE ============================== */
 const mem = {};
+let storeWarned = false;
+function warnStore(){ if(storeWarned) return; storeWarned = true; try{ toast('השמירה בדפדפן נכשלה — הסימונים עלולים לא להישמר אחרי רענון'); }catch(e){} }
 const store = {
-  get(k){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : []; }catch(e){ return mem[k] || []; } },
-  set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} mem[k] = v; }
+  get(k){
+    try{
+      const v = localStorage.getItem(k);
+      if(!v) return [];
+      const parsed = JSON.parse(v);
+      return Array.isArray(parsed) ? parsed : [];
+    }catch(e){
+      try{ const raw = localStorage.getItem(k); if(raw && !localStorage.getItem(k + ':corrupt')) localStorage.setItem(k + ':corrupt', raw); }catch(_){}
+      return mem[k] || [];
+    }
+  },
+  set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){ warnStore(); } mem[k] = v; }
 };
 const NOW = new Date();
 const state = { list:'mcu', q:'', type:'all', year:'all', phase:'all', cat:'all', stat:'all', sort:'order' };
@@ -755,7 +800,7 @@ DATA.forEach(l => {
     it.group = g.key; it.groupLabel = g.label;
     if(it.note){ it.isNote = true; l.flat.push(it); return; }
     it.n = ++n; it.uid = l.id + '|' + it.en;
-    it.unreleased = !!(it.rel && new Date(it.rel) > NOW);
+    it.unreleased = !!(it.rel && new Date(it.rel) > NOW && !it.partial);
     l.flat.push(it);
   }));
   l.titles = l.flat.filter(x => !x.isNote);
@@ -770,13 +815,35 @@ function loadActiveTab(){ try{ return localStorage.getItem(STORE_PREFIX + 'activ
 /* Own ratings {en:1-5}, keyed by English title so duplicates across tabs share one rating. */
 let ratings = {};
 try{ const r = JSON.parse(localStorage.getItem(STORE_PREFIX + 'ratings') || '{}'); if(r && typeof r === 'object' && !Array.isArray(r)) ratings = r; }catch(e){}
-function saveRatings(){ try{ localStorage.setItem(STORE_PREFIX + 'ratings', JSON.stringify(ratings)); }catch(e){} if(typeof queueCloudSave==='function') queueCloudSave(); }
+let ratingsMeta = {};
+try{ const r = JSON.parse(localStorage.getItem(STORE_PREFIX + 'ratingsMeta') || '{}'); if(r && typeof r === 'object' && !Array.isArray(r)) ratingsMeta = r; }catch(e){}
+function saveRatings(){
+  try{
+    localStorage.setItem(STORE_PREFIX + 'ratings', JSON.stringify(ratings));
+    localStorage.setItem(STORE_PREFIX + 'ratingsMeta', JSON.stringify(ratingsMeta));
+  }catch(e){ warnStore(); }
+  if(typeof queueCloudSave==='function') queueCloudSave();
+}
+/* Tombstones {uid: timestamp} for unmarked titles, so deletions propagate
+   through cloud sync instead of being resurrected by another device's copy. */
+let deletedMarks = {};
+try{ const r = JSON.parse(localStorage.getItem(STORE_PREFIX + 'deleted') || '{}'); if(r && typeof r === 'object' && !Array.isArray(r)) deletedMarks = r; }catch(e){}
+function saveDeleted(){
+  try{ localStorage.setItem(STORE_PREFIX + 'deleted', JSON.stringify(deletedMarks)); }catch(e){ warnStore(); }
+  if(typeof queueCloudSave==='function') queueCloudSave();
+}
+function setWatched(listId, uid, on){
+  if(on){ watched[listId].add(uid); if(deletedMarks[uid]){ delete deletedMarks[uid]; saveDeleted(); } }
+  else { watched[listId].delete(uid); deletedMarks[uid] = Date.now(); saveDeleted(); }
+  save(listId);
+}
 const ratingAgg = {}; /* en -> {sum,count} public aggregate, loaded lazily; may stay empty until Firestore rules allow it */
 
 /* Migrate stored watched sets from old numeric uids to stable en-based uids. */
 DATA.forEach(l => {
   const before = [...watched[l.id]], converted = new Set();
   before.forEach(u => { const c = convertUid(l.id, u); if(c) converted.add(c); });
+  converted.forEach(u => { if(deletedMarks[u]) converted.delete(u); });
   watched[l.id] = converted;
   if(before.length !== converted.size || before.some(u => !converted.has(u))) store.set(STORE_PREFIX + l.id, [...converted]);
 });
@@ -818,6 +885,7 @@ function starsHTML(it, big){
 function statusText(it){
   if(isDone(it)) return '✓ נצפה';
   if(it.unreleased) return 'טרם יצא · ' + it.relLabel;
+  if(it.partial) return 'עונות 1–2 יצאו · ' + it.relLabel;
   return it === nextUp(cur()) ? 'הבא לצפייה' : 'לא נצפה';
 }
 
@@ -865,10 +933,10 @@ function passes(it){
 }
 function cardHTML(it, nx){
   const l = cur(), done = isDone(it), isNext = it === nx;
-  const badge = it.unreleased ? `<span class="badge soon">${esc(it.relLabel)}</span>` : (isNext && !done ? `<span class="badge nextb">הבא</span>` : '');
-  return `<article class="card ${done?'watched':''} ${isNext && !done ?'is-next':''}" tabindex="0" role="button" data-uid="${it.uid}" aria-label="${esc(titleOf(it))}">
+  const badge = (it.unreleased || it.partial) ? `<span class="badge soon">${esc(it.relLabel)}</span>` : (isNext && !done ? `<span class="badge nextb">הבא</span>` : '');
+  return `<article class="card ${done?'watched':''} ${isNext && !done ?'is-next':''}" tabindex="0" role="button" data-uid="${esc(it.uid)}" aria-label="${esc(titleOf(it))}">
     ${posterHTML(it, l)}${badge}
-    <button class="check" data-check="${it.uid}" aria-pressed="${done}" aria-label="${done?'בטל סימון נצפה':'סמן כנצפה'}" ${it.unreleased?'disabled title="טרם יצא"':''}><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg></button>
+    <button class="check" data-check="${esc(it.uid)}" aria-pressed="${done}" aria-label="${done?'בטל סימון נצפה':'סמן כנצפה'}" ${it.unreleased?'disabled title="טרם יצא"':''}><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg></button>
     <div class="meta"><div class="t">${esc(titleOf(it))}</div>
       <div class="sub"><span>${it.y}</span><span class="chip ${it.k}">${TYPE_LABEL[it.k].split(' ')[0]}</span>${it.s?`<span>${esc(it.s)}</span>`:''}${MUST_EN.has(it.en)?'<span class="chip must">⭐ ממש חשוב</span>':''}${it.tag?`<span class="chip">${esc(it.tag)}</span>`:''}</div>
       <div class="status">${statusText(it)}</div>${starsHTML(it)}${driveBtn(it)}</div></article>`;
@@ -926,12 +994,10 @@ function toast(msg){ const t = $('#toast'); t.textContent = msg; t.classList.add
 function toggle(uid, force){
   const l = cur(), it = l.titles.find(i => i.uid === uid);
   if(!it || it.unreleased) return;
-  const set = watched[l.id];
-  const on = force !== undefined ? force : !set.has(uid);
-  on ? set.add(uid) : set.delete(uid);
-  save();
+  const on = force !== undefined ? force : !watched[l.id].has(uid);
+  setWatched(l.id, uid, on);
   DATA.forEach(other => { if(other.id === l.id) return;
-    other.titles.filter(i => i.en === it.en).forEach(dup => { on ? watched[other.id].add(dup.uid) : watched[other.id].delete(dup.uid); save(other.id); }); });
+    other.titles.filter(i => i.en === it.en).forEach(dup => setWatched(other.id, dup.uid, on)); });
   renderAll();
   toast(on ? 'סומן כנצפה: ' + titleOf(it) : 'הסימון בוטל: ' + titleOf(it));
 }
@@ -941,7 +1007,7 @@ function goNext(){
   const hidden = !passes(nx) || state.sort !== 'order';
   if(hidden){ Object.assign(state, {q:'',type:'all',year:'all',phase:'all',cat:'all',stat:'all',sort:'order'}); renderAll(); }
   requestAnimationFrame(() => {
-    const el = document.querySelector(`[data-uid="${nx.uid}"]`);
+    const el = [...document.querySelectorAll('[data-uid]')].find(x => x.dataset.uid === nx.uid);
     if(el){ el.scrollIntoView({behavior:'smooth', block:'center'}); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
   });
 }
@@ -959,14 +1025,14 @@ function openDlg(uid){
           <dt>${esc(l.groups.length>1?'שלב':'קבוצה')}</dt><dd>${esc(it.groupLabel)}${it.fr?' · '+esc(it.fr):''}</dd>
           <dt>מקום ברשימה</dt><dd>${idx} מתוך ${l.titles.length}</dd>
           ${it.tag?`<dt>הערה</dt><dd>${esc(it.tag)}</dd>`:''}
-          <dt>סטטוס</dt><dd>${it.unreleased?'טרם יצא · '+esc(it.relLabel):(done?'נצפה':'לא נצפה')}</dd>
+          <dt>סטטוס</dt><dd>${it.unreleased?'טרם יצא · '+esc(it.relLabel):(done?'נצפה':(it.partial?'עונות 1–2 יצאו · '+esc(it.relLabel):'לא נצפה'))}</dd>
         </dl>
         <p>${esc(it.d || 'אין מידע נוסף זמין.')}</p>
-        <div class="rating-box" data-dlg-uid="${it.uid}"><span class="rating-lbl">הדירוג שלך${ratings[it.en] ? ' · ' + ratings[it.en] + '/5' : ''}</span>${starsHTML(it, true)}${ratingAgg[it.en] && ratingAgg[it.en].count ? `<span class="rating-avg">ממוצע הקהל: ★ ${(ratingAgg[it.en].sum/ratingAgg[it.en].count).toFixed(1)} מתוך 5 · ${ratingAgg[it.en].count} דירוגים</span>` : ''}</div>
+        <div class="rating-box" data-dlg-uid="${esc(it.uid)}"><span class="rating-lbl">הדירוג שלך${ratings[it.en] ? ' · ' + ratings[it.en] + '/5' : ''}</span>${starsHTML(it, true)}${ratingAgg[it.en] && ratingAgg[it.en].count ? `<span class="rating-avg">ממוצע הקהל: ★ ${(ratingAgg[it.en].sum/ratingAgg[it.en].count).toFixed(1)} מתוך 5 · ${ratingAgg[it.en].count} דירוגים</span>` : ''}</div>
         <div class="actions">
-          ${it.unreleased?`<button class="btn" disabled>טרם יצא, אי אפשר לסמן</button>`:`<button class="btn primary" data-toggle="${it.uid}">${done?'בטל סימון נצפה':'סמן כנצפה'}</button>`}
-          ${driveBtn(it)}${prev?`<button class="btn ghost" data-open="${prev.uid}">→ הקודם</button>`:''}
-          ${next?`<button class="btn ghost" data-open="${next.uid}">הבא ←</button>`:''}
+          ${it.unreleased?`<button class="btn" disabled>טרם יצא, אי אפשר לסמן</button>`:`<button class="btn primary" data-toggle="${esc(it.uid)}">${done?'בטל סימון נצפה':'סמן כנצפה'}</button>`}
+          ${driveBtn(it)}${prev?`<button class="btn ghost" data-open="${esc(prev.uid)}">→ הקודם</button>`:''}
+          ${next?`<button class="btn ghost" data-open="${esc(next.uid)}">הבא ←</button>`:''}
         </div></div></div></div>`;
   if(!$('#dlg').open) $('#dlg').showModal();
 }
@@ -1008,11 +1074,10 @@ function toggleAny(listId, uid){
   const l = DATA.find(x => x.id === listId); if(!l) return;
   const it = l.titles.find(i => i.uid === uid); if(!it || it.unreleased) return;
   const on = !watched[listId].has(uid);
-  on ? watched[listId].add(uid) : watched[listId].delete(uid);
-  save(listId);
+  setWatched(listId, uid, on);
   /* sync the same title in other lists (e.g. Deadpool & Wolverine appears twice) */
   DATA.forEach(other => { if(other.id === listId) return;
-    other.titles.filter(i => i.en === it.en).forEach(dup => { on ? watched[other.id].add(dup.uid) : watched[other.id].delete(dup.uid); save(other.id); }); });
+    other.titles.filter(i => i.en === it.en).forEach(dup => setWatched(other.id, dup.uid, on)); });
   renderAll(); renderEssential();
   toast(on ? 'סומן כנצפה: ' + titleOf(it) : 'הסימון בוטל: ' + titleOf(it));
 }
@@ -1027,7 +1092,7 @@ function renderEssential(){
         <div class="ess-main"><div class="ess-t">${esc(e.he || titleOf(f.it))} ${e.must?'<span class="must-badge">⭐ ממש חשוב</span>':''}${e.opt?'<span class="opt-badge">אופציונלי</span>':''}</div>
         <div class="ess-en">${esc(f.it.en)} · ${f.it.y}</div>
         ${e.note?`<div class="ess-note">${esc(e.note)}</div>`:''}${driveBtn(f.it,'drive-link')}</div>
-        <button class="ess-check" data-essential-check="${f.list.id}::${f.it.uid}" aria-pressed="${isDone}" aria-label="${isDone?'בטל סימון נצפה':'סמן כנצפה'}"><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg></button></div>`;
+        <button class="ess-check" data-essential-check="${f.list.id}::${esc(f.it.uid)}" aria-pressed="${isDone}" aria-label="${isDone?'בטל סימון נצפה':'סמן כנצפה'}"><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg></button></div>`;
     }).join('');
     return `<div class="ess-group">${esc(g.label)}</div>${rows}`;
   }).join('');
@@ -1078,7 +1143,7 @@ async function pushRatingAggregate(en, value){
 function rateTitle(en, value, fromDlgUid){
   if(!isWatchedAnywhere(en)){ toast('סמן כנצפה קודם, ורק אז אפשר לדרג'); return; }
   if(!cloudUser){ toast('כדי לדרג צריך להתחבר עם Google'); signInGoogle(); return; }
-  ratings[en] = value; saveRatings();
+  ratings[en] = value; ratingsMeta[en] = Date.now(); saveRatings();
   renderAll();
   if(fromDlgUid && $('#dlg').open) openDlg(fromDlgUid);
   toast('דירגת ' + value + ' מתוך 5 ⭐');
@@ -1087,7 +1152,7 @@ function rateTitle(en, value, fromDlgUid){
 
 /* ============================== BACKUP & SHARE ============================== */
 function exportBackup(){
-  const data = {version: 2, exportedAt: new Date().toISOString(), watched: {}, ratings};
+  const data = {version: 3, exportedAt: new Date().toISOString(), watched: {}, ratings, ratingsMeta, deleted: deletedMarks};
   DATA.forEach(l => data.watched[l.id] = [...watched[l.id]]);
   const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
   const a = document.createElement('a');
@@ -1099,17 +1164,39 @@ function exportBackup(){
 async function importBackup(file){
   try{
     const data = JSON.parse(await file.text());
-    if(!data || typeof data !== 'object' || !data.watched) throw new Error('bad file');
+    if(!data || typeof data !== 'object' || !data.watched || typeof data.watched !== 'object' || Array.isArray(data.watched)) throw new Error('bad file');
+    /* Validate everything before applying anything (no partial import). */
+    const plan = DATA.map(l => {
+      const arr = data.watched[l.id] === undefined ? [] : data.watched[l.id];
+      if(!Array.isArray(arr) || arr.some(u => typeof u !== 'string')) throw new Error('bad file');
+      return {l, uids: arr.map(u => convertUid(l.id, u)).filter(Boolean)
+        .filter(c => { const it = l.titles.find(i => i.uid === c); return it && !it.unreleased; })};
+    });
+    if(data.ratings !== undefined && (typeof data.ratings !== 'object' || !data.ratings || Array.isArray(data.ratings))) throw new Error('bad file');
+    if(data.deleted !== undefined && (typeof data.deleted !== 'object' || !data.deleted || Array.isArray(data.deleted))) throw new Error('bad file');
     let added = 0;
-    DATA.forEach(l => {
-      (data.watched[l.id] || []).forEach(uid => {
-        const c = convertUid(l.id, uid);
-        if(c && !watched[l.id].has(c)){ watched[l.id].add(c); added++; }
+    if(data.deleted){
+      Object.entries(data.deleted).forEach(([uid, ts]) => {
+        if(typeof ts === 'number' && ts > (deletedMarks[uid] || 0)) deletedMarks[uid] = ts;
+      });
+      DATA.forEach(l => watched[l.id].forEach(uid => { if(deletedMarks[uid]) watched[l.id].delete(uid); }));
+      saveDeleted();
+    }
+    plan.forEach(({l, uids}) => {
+      uids.forEach(c => {
+        if(deletedMarks[c]) delete deletedMarks[c]; /* explicit import wins over tombstone */
+        if(!watched[l.id].has(c)){ watched[l.id].add(c); added++; }
       });
       save(l.id);
     });
-    if(data.ratings && typeof data.ratings === 'object'){
-      Object.entries(data.ratings).forEach(([en,v]) => { if(v>=1 && v<=5) ratings[en] = v; });
+    saveDeleted();
+    if(data.ratings){
+      const im = (data.ratingsMeta && typeof data.ratingsMeta === 'object' && !Array.isArray(data.ratingsMeta)) ? data.ratingsMeta : {};
+      Object.entries(data.ratings).forEach(([en,v]) => {
+        if(Number.isInteger(v) && v>=1 && v<=5 && (im[en] || 0) >= (ratingsMeta[en] || 0)){
+          ratings[en] = v; if(im[en]) ratingsMeta[en] = im[en];
+        }
+      });
       saveRatings();
     }
     renderAll();
@@ -1201,7 +1288,7 @@ function renderSharePage(){
   const name = typeof p.n === 'string' && p.n.trim() ? p.n.trim().slice(0,60) : null;
   const dateStr = /^\d{4}-\d{2}-\d{2}$/.test(p.d||'') ? p.d.split('-').reverse().join('.') : null;
   const C = 2*Math.PI*54;
-  const tabsHTML = p.tabs.slice(0,8).map(t => {
+  const tabsHTML = p.tabs.filter(t => t && typeof t === 'object').slice(0,8).map(t => {
     const done = num(t.done,100000), tot = num(t.total,100000), pct = num(t.pct,100);
     return `<div><div class="sp-tab-head"><span>${esc(String(t.full||t.name||'').slice(0,60))}</span><span class="sp-pct">${pct}%</span></div>
       <div class="bar"><i style="width:${pct}%"></i></div>
@@ -1210,7 +1297,7 @@ function renderSharePage(){
   const r = (p.ratings && typeof p.ratings==='object') ? p.ratings : {};
   const rCount = num(r.count,100000);
   const rAvg = rCount && Number(r.avg)>=1 && Number(r.avg)<=5 ? Number(r.avg).toFixed(1) : null;
-  const top = Array.isArray(r.top) ? r.top.slice(0,5) : [];
+  const top = Array.isArray(r.top) ? r.top.filter(x => x && typeof x === 'object').slice(0,5) : [];
   const topHTML = top.length ? `<ul class="sp-top">${top.map(x =>
     `<li><span>${esc(String(x.t||'').slice(0,80))}</span><span class="sp-stars">${'★'.repeat(num(x.v,5))}</span></li>`).join('')}</ul>` : '';
   document.title = (name ? 'ההתקדמות של ' + name : 'ההתקדמות במארוול') + ' | רשימת מארוול';
@@ -1282,6 +1369,29 @@ function switchList(id){
   try{ history.replaceState(null,'','#'+id); }catch(e){}
   renderAll();
 }
+/* Keep multiple open tabs in sync so an older tab cannot overwrite newer marks. */
+window.addEventListener('storage', e => {
+  if(!e.key || e.key.indexOf(STORE_PREFIX) !== 0) return;
+  const key = e.key.slice(STORE_PREFIX.length);
+  const list = DATA.find(l => l.id === key);
+  if(list){
+    const converted = new Set();
+    store.get(e.key).forEach(u => { const c = convertUid(list.id, u); if(c && !deletedMarks[c]) converted.add(c); });
+    watched[list.id] = converted; renderAll(); return;
+  }
+  if(key === 'deleted'){
+    try{ const r = JSON.parse(e.newValue || '{}'); if(r && typeof r === 'object' && !Array.isArray(r)) deletedMarks = r; }catch(_){}
+    DATA.forEach(l => watched[l.id].forEach(uid => { if(deletedMarks[uid]) watched[l.id].delete(uid); }));
+    renderAll(); return;
+  }
+  if(key === 'ratings' || key === 'ratingsMeta'){
+    try{ const r = JSON.parse(e.newValue || '{}'); if(r && typeof r === 'object' && !Array.isArray(r)){ if(key === 'ratings') ratings = r; else ratingsMeta = r; } }catch(_){}
+    renderAll(); return;
+  }
+  if(key === 'activeTab' && DATA.some(l => l.id === e.newValue) && e.newValue !== state.list){
+    state.list = e.newValue; renderAll();
+  }
+});
 window.addEventListener('hashchange', () => { const id = location.hash.slice(1); if(DATA.some(l=>l.id===id) && id!==state.list) switchList(id); });
 document.documentElement.dir = 'rtl';
 const initial = location.hash.slice(1);

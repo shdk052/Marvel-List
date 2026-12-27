@@ -1,5 +1,5 @@
 /* Marvel Watchlist PWA service worker */
-const VERSION = 'mwl-pwa-v11';
+const VERSION = 'mwl-pwa-v12';
 const SHELL_CACHE = VERSION + '-shell';
 const RUNTIME_CACHE = VERSION + '-runtime';
 const SHELL = ['./', './index.html', './posters.json', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './favicon-32.png', './favicon-16.png', './apple-touch-icon.png'];
@@ -25,8 +25,10 @@ self.addEventListener('fetch', (e) => {
   if (req.mode === 'navigate') {
     e.respondWith(
       fetch(req).then((res) => {
-        const copy = res.clone();
-        caches.open(SHELL_CACHE).then((c) => c.put('./index.html', copy));
+        if (res && res.ok) {
+          const copy = res.clone();
+          caches.open(SHELL_CACHE).then((c) => c.put('./index.html', copy)).catch(() => {});
+        }
         return res;
       }).catch(() => caches.match('./index.html'))
     );
@@ -40,10 +42,11 @@ self.addEventListener('fetch', (e) => {
         const network = fetch(req).then((res) => {
           if (res && res.ok) {
             const copy = res.clone();
-            caches.open(SHELL_CACHE).then((c) => c.put(req, copy));
+            return caches.open(SHELL_CACHE).then((c) => c.put(req, copy)).catch(() => {}).then(() => res);
           }
           return res;
         }).catch(() => cached);
+        e.waitUntil(network.catch(() => {}));
         return cached || network;
       })
     );
@@ -57,7 +60,7 @@ self.addEventListener('fetch', (e) => {
         cache.match(req).then((cached) => {
           if (cached) return cached;
           return fetch(req).then((res) => {
-            if (res && (res.ok || res.type === 'opaque')) cache.put(req, res.clone());
+            if (res && (res.ok || res.type === 'opaque')) cache.put(req, res.clone()).catch(() => {});
             return res;
           });
         })
