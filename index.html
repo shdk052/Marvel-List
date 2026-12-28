@@ -686,6 +686,7 @@ const FIREBASE_CONFIG = {
   appId: "1:139154189161:web:cd1c7b575dceae3cd02bf8"
 };
 let cloudUser = null, cloudDb = null, cloudSaveTimer = null, authKnown = false;
+let cloudSaveInFlight = false, cloudSavePending = false, localVersion = 0;
 function renderAuth(){
   const banner = document.getElementById('googleBanner');
   if(banner) banner.hidden = !(authKnown && !cloudUser);
@@ -720,16 +721,67 @@ function queueCloudSave(){
   if(!cloudUser || !cloudDb) return;
   const uid = cloudUser.uid;
   clearTimeout(cloudSaveTimer);
-  cloudSaveTimer = setTimeout(async () => {
-    if(!cloudUser || cloudUser.uid !== uid) return; /* account changed meanwhile */
-    try{
-      const {doc, setDoc, serverTimestamp} = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js');
-      const data = { activeTab: state.list, updatedAt: serverTimestamp() };
-      DATA.forEach(l => data[l.id] = [...watched[l.id]]);
-      data.ratings = ratings; data.ratingsMeta = ratingsMeta; data.deleted = deletedMarks;
-      await setDoc(doc(cloudDb, 'users', uid), data, {merge:true});
-    }catch(e){}
-  }, 600);
+  cloudSaveTimer = setTimeout(() => doCloudSave(uid), 600);
+}
+/* Transactional read-merge-write: a stale device must not overwrite marks made
+   on another device, and a full tx.set (no merge) so removed tombstone keys
+   actually disappear from Firestore (merge:true keeps deleted map keys).
+   A title counts as watched when its newest mark (markedMeta) is newer than
+   its tombstone (deleted); legacy marks without a timestamp lose to tombstones. */
+async function doCloudSave(uid){
+  if(!cloudUser || cloudUser.uid !== uid || !cloudDb) return;
+  if(cloudSaveInFlight){ cloudSavePending = true; return; }
+  cloudSaveInFlight = true;
+  const versionAtStart = localVersion;
+  try{
+    const {doc, runTransaction, serverTimestamp} = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js');
+    const ref = doc(cloudDb, 'users', uid);
+    const merged = await runTransaction(cloudDb, async tx => {
+      const snap = await tx.get(ref);
+      const d = snap.exists() ? snap.data() : {};
+      const numMap = o => (o && typeof o === 'object' && !Array.isArray(o)) ? o : {};
+      const mDeleted = {...deletedMarks};
+      Object.entries(numMap(d.deleted)).forEach(([k,ts]) => {
+        if(typeof ts === 'number' && isFinite(ts) && ts > (mDeleted[k] || 0)) mDeleted[k] = ts;
+      });
+      const mMarked = {...markedMeta};
+      Object.entries(numMap(d.markedMeta)).forEach(([k,ts]) => {
+        if(typeof ts === 'number' && isFinite(ts) && ts > (mMarked[k] || 0)) mMarked[k] = ts;
+      });
+      Object.keys(mDeleted).forEach(k => { if((mMarked[k] || 0) > mDeleted[k]) delete mDeleted[k]; });
+      Object.keys(mMarked).forEach(k => { if(mDeleted[k] && mDeleted[k] >= mMarked[k]) delete mMarked[k]; });
+      const mWatched = {};
+      DATA.forEach(l => {
+        const set = new Set(watched[l.id]);
+        (Array.isArray(d[l.id]) ? d[l.id] : []).forEach(u => { const c = convertUid(l.id, u); if(c) set.add(c); });
+        set.forEach(u => { if(mDeleted[u]) set.delete(u); });
+        mWatched[l.id] = set;
+      });
+      const mRatings = {...ratings}, mRatingsMeta = {...ratingsMeta};
+      const cm = numMap(d.ratingsMeta);
+      Object.entries(numMap(d.ratings)).forEach(([en,v]) => {
+        if(Number.isInteger(v) && v>=1 && v<=5 && (cm[en] || 0) >= (mRatingsMeta[en] || 0)){
+          mRatings[en] = v; if(cm[en]) mRatingsMeta[en] = cm[en];
+        }
+      });
+      const data = { activeTab: state.list, updatedAt: serverTimestamp(),
+        ratings: mRatings, ratingsMeta: mRatingsMeta, deleted: mDeleted, markedMeta: mMarked };
+      DATA.forEach(l => data[l.id] = [...mWatched[l.id]]);
+      tx.set(ref, data);
+      return {mWatched, mDeleted, mMarked, mRatings, mRatingsMeta};
+    });
+    /* Apply the merged state locally, unless the user changed something
+       meanwhile (the queued save for that change will reconcile). */
+    if(cloudUser && cloudUser.uid === uid && localVersion === versionAtStart){
+      DATA.forEach(l => { watched[l.id] = merged.mWatched[l.id]; store.set(STORE_PREFIX + l.id, [...watched[l.id]]); });
+      deletedMarks = merged.mDeleted; markedMeta = merged.mMarked;
+      ratings = merged.mRatings; ratingsMeta = merged.mRatingsMeta;
+      persistMeta();
+      renderAll();
+    }
+  }catch(e){ /* offline/rules: local data is intact, next change retries */ }
+  cloudSaveInFlight = false;
+  if(cloudSavePending){ cloudSavePending = false; queueCloudSave(); }
 }
 async function initCloud(){
   renderAuth();
@@ -742,7 +794,7 @@ async function initCloud(){
     loadRatingAggregates();
     onAuthStateChanged(getAuth(app), async user => {
       authKnown = true; cloudUser = user; renderAuth();
-      if(!user){ clearTimeout(cloudSaveTimer); return; }
+      if(!user){ clearTimeout(cloudSaveTimer); cloudSavePending = false; return; }
       loadRatingAggregates(); /* retry now that auth may allow reading aggregates */
       try{
         const snap = await getDoc(doc(cloudDb, 'users', user.uid));
@@ -752,10 +804,17 @@ async function initCloud(){
           /* Tombstones first: a title unmarked on another device must stay unmarked. */
           if(d.deleted && typeof d.deleted === 'object' && !Array.isArray(d.deleted)){
             Object.entries(d.deleted).forEach(([uid, ts]) => {
-              if(typeof ts === 'number' && ts > (deletedMarks[uid] || 0)) deletedMarks[uid] = ts;
+              if(typeof ts === 'number' && isFinite(ts) && ts > (deletedMarks[uid] || 0)) deletedMarks[uid] = ts;
             });
-            saveDeleted();
           }
+          if(d.markedMeta && typeof d.markedMeta === 'object' && !Array.isArray(d.markedMeta)){
+            Object.entries(d.markedMeta).forEach(([uid, ts]) => {
+              if(typeof ts === 'number' && isFinite(ts) && ts > (markedMeta[uid] || 0)) markedMeta[uid] = ts;
+            });
+          }
+          Object.keys(deletedMarks).forEach(uid => { if((markedMeta[uid] || 0) > deletedMarks[uid]) delete deletedMarks[uid]; });
+          Object.keys(markedMeta).forEach(uid => { if(deletedMarks[uid] && deletedMarks[uid] >= markedMeta[uid]) delete markedMeta[uid]; });
+          persistMeta();
           DATA.forEach(l => {
             (Array.isArray(d[l.id]) ? d[l.id] : []).forEach(uid => { const c = convertUid(l.id, uid); if(c) watched[l.id].add(c); });
             watched[l.id].forEach(uid => { if(deletedMarks[uid]) watched[l.id].delete(uid); });
@@ -823,29 +882,50 @@ function save(listId){ const id = listId || state.list; store.set(STORE_PREFIX +
 function saveActiveTab(){ try{ localStorage.setItem(STORE_PREFIX + 'activeTab', state.list); }catch(e){} }
 function loadActiveTab(){ try{ return localStorage.getItem(STORE_PREFIX + 'activeTab'); }catch(e){ return null; } }
 
+/* Load a JSON object from localStorage, backing up corrupt values under
+   :corrupt (like store.get) instead of silently overwriting them later. */
+function loadObj(key, valid){
+  try{
+    const raw = localStorage.getItem(STORE_PREFIX + key);
+    if(!raw) return {};
+    const r = JSON.parse(raw);
+    if(!r || typeof r !== 'object' || Array.isArray(r)) throw new Error('bad');
+    const out = {};
+    Object.entries(r).forEach(([k,v]) => { if(valid(v)) out[k] = v; });
+    return out;
+  }catch(e){
+    try{ const raw = localStorage.getItem(STORE_PREFIX + key);
+      if(raw && !localStorage.getItem(STORE_PREFIX + key + ':corrupt'))
+        localStorage.setItem(STORE_PREFIX + key + ':corrupt', raw); }catch(_){}
+    return {};
+  }
+}
+const isTs = v => typeof v === 'number' && isFinite(v) && v > 0;
 /* Own ratings {en:1-5}, keyed by English title so duplicates across tabs share one rating. */
-let ratings = {};
-try{ const r = JSON.parse(localStorage.getItem(STORE_PREFIX + 'ratings') || '{}'); if(r && typeof r === 'object' && !Array.isArray(r)) ratings = r; }catch(e){}
-let ratingsMeta = {};
-try{ const r = JSON.parse(localStorage.getItem(STORE_PREFIX + 'ratingsMeta') || '{}'); if(r && typeof r === 'object' && !Array.isArray(r)) ratingsMeta = r; }catch(e){}
-function saveRatings(){
+let ratings = loadObj('ratings', v => Number.isInteger(v) && v >= 1 && v <= 5);
+let ratingsMeta = loadObj('ratingsMeta', isTs);
+/* Tombstones {uid: timestamp} for unmarked titles, so deletions propagate
+   through cloud sync instead of being resurrected by another device's copy.
+   markedMeta {uid: timestamp} records when a title was (re)marked, so a
+   re-mark newer than the tombstone wins over it. */
+let deletedMarks = loadObj('deleted', isTs);
+let markedMeta = loadObj('markedMeta', isTs);
+function persistMeta(){
   try{
     localStorage.setItem(STORE_PREFIX + 'ratings', JSON.stringify(ratings));
     localStorage.setItem(STORE_PREFIX + 'ratingsMeta', JSON.stringify(ratingsMeta));
+    localStorage.setItem(STORE_PREFIX + 'deleted', JSON.stringify(deletedMarks));
+    localStorage.setItem(STORE_PREFIX + 'markedMeta', JSON.stringify(markedMeta));
   }catch(e){ warnStore(); }
-  if(typeof queueCloudSave==='function') queueCloudSave();
 }
-/* Tombstones {uid: timestamp} for unmarked titles, so deletions propagate
-   through cloud sync instead of being resurrected by another device's copy. */
-let deletedMarks = {};
-try{ const r = JSON.parse(localStorage.getItem(STORE_PREFIX + 'deleted') || '{}'); if(r && typeof r === 'object' && !Array.isArray(r)) deletedMarks = r; }catch(e){}
-function saveDeleted(){
-  try{ localStorage.setItem(STORE_PREFIX + 'deleted', JSON.stringify(deletedMarks)); }catch(e){ warnStore(); }
-  if(typeof queueCloudSave==='function') queueCloudSave();
-}
+function saveRatings(){ persistMeta(); if(typeof queueCloudSave==='function') queueCloudSave(); }
+function saveDeleted(){ persistMeta(); if(typeof queueCloudSave==='function') queueCloudSave(); }
 function setWatched(listId, uid, on){
-  if(on){ watched[listId].add(uid); if(deletedMarks[uid]){ delete deletedMarks[uid]; saveDeleted(); } }
-  else { watched[listId].delete(uid); deletedMarks[uid] = Date.now(); saveDeleted(); }
+  localVersion++;
+  if(on){ watched[listId].add(uid); markedMeta[uid] = Date.now();
+    if(deletedMarks[uid]) delete deletedMarks[uid]; persistMeta(); }
+  else { watched[listId].delete(uid); deletedMarks[uid] = Date.now();
+    if(markedMeta[uid]) delete markedMeta[uid]; persistMeta(); }
   save(listId);
 }
 const ratingAgg = {}; /* en -> {sum,count} public aggregate, loaded lazily; may stay empty until Firestore rules allow it */
@@ -854,7 +934,7 @@ const ratingAgg = {}; /* en -> {sum,count} public aggregate, loaded lazily; may 
 DATA.forEach(l => {
   const before = [...watched[l.id]], converted = new Set();
   before.forEach(u => { const c = convertUid(l.id, u); if(c) converted.add(c); });
-  converted.forEach(u => { if(deletedMarks[u]) converted.delete(u); });
+  converted.forEach(u => { if(deletedMarks[u] && deletedMarks[u] >= (markedMeta[u] || 0)) converted.delete(u); });
   watched[l.id] = converted;
   if(before.length !== converted.size || before.some(u => !converted.has(u))) store.set(STORE_PREFIX + l.id, [...converted]);
 });
@@ -1039,7 +1119,7 @@ function openDlg(uid){
           <dt>סטטוס</dt><dd>${it.unreleased?'טרם יצא · '+esc(it.relLabel):(done?'נצפה':(it.partial?'עונות 1–2 יצאו · '+esc(it.relLabel):'לא נצפה'))}</dd>
         </dl>
         <p>${esc(it.d || 'אין מידע נוסף זמין.')}</p>
-        <div class="rating-box" data-dlg-uid="${esc(it.uid)}"><span class="rating-lbl">הדירוג שלך${ratings[it.en] ? ' · ' + ratings[it.en] + '/5' : ''}</span>${starsHTML(it, true)}${ratingAgg[it.en] && ratingAgg[it.en].count ? `<span class="rating-avg">ממוצע הקהל: ★ ${(ratingAgg[it.en].sum/ratingAgg[it.en].count).toFixed(1)} מתוך 5 · ${ratingAgg[it.en].count} דירוגים</span>` : ''}</div>
+        <div class="rating-box" data-dlg-uid="${esc(it.uid)}"><span class="rating-lbl">הדירוג שלך${ratings[it.en] ? ' · ' + esc(ratings[it.en]) + '/5' : ''}</span>${starsHTML(it, true)}${ratingAgg[it.en] && ratingAgg[it.en].count ? `<span class="rating-avg">ממוצע הקהל: ★ ${(ratingAgg[it.en].sum/ratingAgg[it.en].count).toFixed(1)} מתוך 5 · ${ratingAgg[it.en].count} דירוגים</span>` : ''}</div>
         <div class="actions">
           ${it.unreleased?`<button class="btn" disabled>טרם יצא, אי אפשר לסמן</button>`:`<button class="btn primary" data-toggle="${esc(it.uid)}">${done?'בטל סימון נצפה':'סמן כנצפה'}</button>`}
           ${driveBtn(it)}${prev?`<button class="btn ghost" data-open="${esc(prev.uid)}">→ הקודם</button>`:''}
@@ -1124,7 +1204,9 @@ async function loadRatingAggregates(){
   try{
     const {collection, getDocs} = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js');
     const snap = await getDocs(collection(cloudDb, 'ratings'));
-    snap.forEach(d => { const v = d.data(); if(v && v.en && v.count) ratingAgg[v.en] = {sum: v.sum || 0, count: v.count}; });
+    snap.forEach(d => { const v = d.data();
+      if(v && typeof v.en === 'string' && Number.isFinite(v.sum) && Number.isInteger(v.count) && v.count > 0)
+        ratingAgg[v.en] = {sum: v.sum, count: v.count}; });
     renderAll();
   }catch(e){ /* aggregate not readable yet (rules) — own ratings still work */ }
 }
@@ -1137,9 +1219,11 @@ async function pushRatingAggregate(en, value){
     const myRef = doc(cloudDb, 'ratings', slug, 'byUser', cloudUser.uid);
     const result = await runTransaction(cloudDb, async tx => {
       const aggSnap = await tx.get(aggRef), mySnap = await tx.get(myRef);
-      const prev = mySnap.exists() ? (mySnap.data().value || 0) : 0;
-      let sum = aggSnap.exists() ? (aggSnap.data().sum || 0) : 0;
-      let count = aggSnap.exists() ? (aggSnap.data().count || 0) : 0;
+      const num = x => (typeof x === 'number' && isFinite(x)) ? x : 0;
+      const prevRaw = mySnap.exists() ? num(mySnap.data().value) : 0;
+      const prev = (prevRaw >= 1 && prevRaw <= 5) ? prevRaw : 0;
+      let sum = aggSnap.exists() ? num(aggSnap.data().sum) : 0;
+      let count = aggSnap.exists() ? Math.max(0, Math.floor(num(aggSnap.data().count))) : 0;
       if(prev){ sum += value - prev; } else { sum += value; count += 1; }
       tx.set(aggRef, {en, sum, count, updatedAt: serverTimestamp()});
       tx.set(myRef, {value, updatedAt: serverTimestamp()});
@@ -1152,6 +1236,7 @@ async function pushRatingAggregate(en, value){
   }catch(e){ /* aggregate write failed (rules) — own rating is already saved */ }
 }
 function rateTitle(en, value, fromDlgUid){
+  localVersion++;
   if(!isWatchedAnywhere(en)){ toast('סמן כנצפה קודם, ורק אז אפשר לדרג'); return; }
   if(!cloudUser){ toast('כדי לדרג צריך להתחבר עם Google'); signInGoogle(); return; }
   ratings[en] = value; ratingsMeta[en] = Date.now(); saveRatings();
@@ -1163,7 +1248,7 @@ function rateTitle(en, value, fromDlgUid){
 
 /* ============================== BACKUP & SHARE ============================== */
 function exportBackup(){
-  const data = {version: 3, exportedAt: new Date().toISOString(), watched: {}, ratings, ratingsMeta, deleted: deletedMarks};
+  const data = {version: 3, exportedAt: new Date().toISOString(), watched: {}, ratings, ratingsMeta, deleted: deletedMarks, markedMeta};
   DATA.forEach(l => data.watched[l.id] = [...watched[l.id]]);
   const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
   const a = document.createElement('a');
@@ -1185,22 +1270,32 @@ async function importBackup(file){
     });
     if(data.ratings !== undefined && (typeof data.ratings !== 'object' || !data.ratings || Array.isArray(data.ratings))) throw new Error('bad file');
     if(data.deleted !== undefined && (typeof data.deleted !== 'object' || !data.deleted || Array.isArray(data.deleted))) throw new Error('bad file');
+    if(data.markedMeta !== undefined && (typeof data.markedMeta !== 'object' || !data.markedMeta || Array.isArray(data.markedMeta))) throw new Error('bad file');
     let added = 0;
+    localVersion++;
+    if(data.markedMeta){
+      Object.entries(data.markedMeta).forEach(([uid, ts]) => {
+        if(typeof ts === 'number' && isFinite(ts) && ts > (markedMeta[uid] || 0)) markedMeta[uid] = ts;
+      });
+    }
     if(data.deleted){
       Object.entries(data.deleted).forEach(([uid, ts]) => {
         if(typeof ts === 'number' && ts > (deletedMarks[uid] || 0)) deletedMarks[uid] = ts;
       });
-      DATA.forEach(l => watched[l.id].forEach(uid => { if(deletedMarks[uid]) watched[l.id].delete(uid); }));
+      DATA.forEach(l => watched[l.id].forEach(uid => {
+        if(deletedMarks[uid] && deletedMarks[uid] >= (markedMeta[uid] || 0)){ watched[l.id].delete(uid); delete markedMeta[uid]; }
+      }));
       saveDeleted();
     }
     plan.forEach(({l, uids}) => {
       uids.forEach(c => {
         if(deletedMarks[c]) delete deletedMarks[c]; /* explicit import wins over tombstone */
+        markedMeta[c] = Math.max(markedMeta[c] || 0, Date.now());
         if(!watched[l.id].has(c)){ watched[l.id].add(c); added++; }
       });
       save(l.id);
     });
-    saveDeleted();
+    persistMeta();
     if(data.ratings){
       const im = (data.ratingsMeta && typeof data.ratingsMeta === 'object' && !Array.isArray(data.ratingsMeta)) ? data.ratingsMeta : {};
       Object.entries(data.ratings).forEach(([en,v]) => {
@@ -1387,12 +1482,18 @@ window.addEventListener('storage', e => {
   const list = DATA.find(l => l.id === key);
   if(list){
     const converted = new Set();
-    store.get(e.key).forEach(u => { const c = convertUid(list.id, u); if(c && !deletedMarks[c]) converted.add(c); });
+    store.get(e.key).forEach(u => { const c = convertUid(list.id, u); if(c && !(deletedMarks[c] && deletedMarks[c] >= (markedMeta[c] || 0))) converted.add(c); });
     watched[list.id] = converted; renderAll(); return;
   }
-  if(key === 'deleted'){
-    try{ const r = JSON.parse(e.newValue || '{}'); if(r && typeof r === 'object' && !Array.isArray(r)) deletedMarks = r; }catch(_){}
-    DATA.forEach(l => watched[l.id].forEach(uid => { if(deletedMarks[uid]) watched[l.id].delete(uid); }));
+  if(key === 'deleted' || key === 'markedMeta'){
+    try{ const r = JSON.parse(e.newValue || '{}');
+      if(r && typeof r === 'object' && !Array.isArray(r)){
+        const clean = {}; Object.entries(r).forEach(([k,v]) => { if(isTs(v)) clean[k] = v; });
+        if(key === 'deleted') deletedMarks = clean; else markedMeta = clean;
+      } }catch(_){}
+    DATA.forEach(l => watched[l.id].forEach(uid => {
+      if(deletedMarks[uid] && deletedMarks[uid] >= (markedMeta[uid] || 0)) watched[l.id].delete(uid);
+    }));
     renderAll(); return;
   }
   if(key === 'ratings' || key === 'ratingsMeta'){

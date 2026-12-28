@@ -1,5 +1,5 @@
 /* Marvel Watchlist PWA service worker */
-const VERSION = 'mwl-pwa-v15';
+const VERSION = 'mwl-pwa-v16';
 const SHELL_CACHE = VERSION + '-shell';
 const RUNTIME_CACHE = VERSION + '-runtime';
 const SHELL = ['./', './index.html', './posters.json', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './favicon-32.png', './favicon-16.png', './apple-touch-icon.png'];
@@ -24,12 +24,14 @@ self.addEventListener('fetch', (e) => {
   // Navigation: network-first so updates arrive, fall back to cached shell offline.
   if (req.mode === 'navigate') {
     e.respondWith(
-      fetch(req).then((res) => {
+      fetch(req).then(async (res) => {
         if (res && res.ok) {
           const copy = res.clone();
           caches.open(SHELL_CACHE).then((c) => c.put('./index.html', copy)).catch(() => {});
+          return res;
         }
-        return res;
+        const cached = await caches.match('./index.html');
+        return cached || res;
       }).catch(() => caches.match('./index.html'))
     );
     return;
