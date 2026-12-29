@@ -42,7 +42,7 @@ if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;800&family=Oswald:wght@500;600;700&family=Varela+Round&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;800&family=Oswald:wght@500;600;700&family=Secular+One&family=Varela+Round&display=swap">
 <style>
 /* Layout: sticky brand bar > list tabs > progress hero (ring + next-up) > sticky toolbar > phase sections of poster-card grids; detail dialog on top. */
 :root{
@@ -51,6 +51,7 @@ if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch
   --font-display:'Oswald','Arial Narrow',Impact,sans-serif;
   --font-body:'Heebo','Segoe UI',Arial,sans-serif;
   --font-varela:'Varela Round','Heebo','Segoe UI',Arial,sans-serif;
+  --font-intro:'Secular One','Varela Round','Heebo','Segoe UI',Arial,sans-serif;
   color-scheme:dark;
 }
 *{box-sizing:border-box}
@@ -304,7 +305,7 @@ body.menu-open .hamburger span:nth-child(3){transform:translateY(-8px) rotate(-4
 
 /* Intro + site tour (button always shown; hides after tour in same page load) */
 .intro{background:linear-gradient(135deg,rgba(230,36,41,.14),var(--surface) 55%,rgba(242,184,75,.08));border:1px solid var(--line);border-radius:18px;padding:20px 24px;margin-block:14px 4px}
-.intro h2{margin:0;font-family:var(--font-varela);font-size:clamp(1.7rem,4vw,2.3rem);font-weight:400;line-height:1.15}
+.intro h2{margin:0;font-family:var(--font-intro);font-size:clamp(2.1rem,5vw,3rem);font-weight:400;line-height:1.1;letter-spacing:.01em}
 .intro .intro-lead{margin:4px 0 6px;font-family:var(--font-varela);font-size:1.05rem;color:var(--gold)}
 .intro p{margin:0;color:#d4d2e0;max-width:72ch}
 .tour-btn{font-family:var(--font-varela);margin-top:14px;background:linear-gradient(135deg,var(--red),#a3151a);color:#fff;border:0;border-radius:999px;padding:11px 24px;font-size:1rem;font-weight:700;box-shadow:0 8px 26px rgba(230,36,41,.4);transition:.18s}
@@ -355,8 +356,8 @@ body.menu-open .hamburger span:nth-child(3){transform:translateY(-8px) rotate(-4
   </div>
   <nav class="tabs" role="tablist" id="tabs" aria-label="רשימות צפייה"></nav>
   <section class="intro" aria-labelledby="introTitle">
-    <h2 id="introTitle">ליסט</h2>
-    <p class="intro-lead">ליסט מארוול - סדר צפייה במארוול וקישורים לסרטים</p>
+    <h2 id="introTitle">ליסט מארוול</h2>
+    <p class="intro-lead">סדר צפייה במארוול וקישורים לסרטים</p>
     <p>כאן תמצאו את סדר הצפייה המלא במארוול בעברית: סמנו מה כבר צפיתם, עקבו אחרי אחוז ההתקדמות, גלו מה הבא לצפייה, פתחו קישורי צפייה בדרייב, דרגו כוכבים והתכוננו לדומסדיי עם הרשימה החשובה.</p>
     <button class="tour-btn" id="tourBtn" type="button">🧭 סיור באתר</button>
   </section>
