@@ -21,7 +21,7 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"ליסט","alternateName":["Marvel List","סדר צפייה מארוול","רשימת מארוול","ליסט מארוול"],"url":"https://marvel-list.onrender.com/","inLanguage":"he","description":"ליסט מארוול - סדר צפייה במארוול וקישורים לסרטים ולסדרות: כל סרטי וסדרות ה-MCU, אקס-מן, דדפול ודרדוויל לפי הסדר, עם מעקב התקדמות, פוסטרים ודירוגים, וההכנה לדומסדיי.","keywords":"סדר צפייה מארוול, ליסט מארוול, רשימת סרטי מארוול, סרטי מארוול לפי הסדר, MCU, אקס-מן, דדפול, דרדוויל, המגינים, דומסדיי"}</script>
 <!-- Google Analytics GA4: רשימת מארוול -->
 <script>
-(function(){var GA_MEASUREMENT_ID='G-F56V949Y8Z';if(!/^G-[A-Z0-9]{6,}$/.test(GA_MEASUREMENT_ID))return;var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+GA_MEASUREMENT_ID;document.head.appendChild(s);window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}window.gtag=gtag;gtag('js',new Date());gtag('config',GA_MEASUREMENT_ID,{anonymize_ip:true});})();
+(function(){var GA_MEASUREMENT_ID='G-F56V949Y8Z';if(!/^G-[A-Z0-9]{6,}$/.test(GA_MEASUREMENT_ID))return;var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+GA_MEASUREMENT_ID;document.head.appendChild(s);window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}window.gtag=gtag;gtag('js',new Date());gtag('config',GA_MEASUREMENT_ID,{anonymize_ip:true,page_location:location.origin+location.pathname});})();
 </script>
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
@@ -819,7 +819,9 @@ async function doCloudSave(uid){
     /* Apply the merged state locally, unless the user changed something
        meanwhile (the queued save for that change will reconcile). */
     if(cloudUser && cloudUser.uid === uid && localVersion === versionAtStart){
-      DATA.forEach(l => { watched[l.id] = merged.mWatched[l.id]; store.set(STORE_PREFIX + l.id, [...watched[l.id]]); });
+      DATA.forEach(l => { const before = watched[l.id]; watched[l.id] = merged.mWatched[l.id];
+        if(before.size !== watched[l.id].size || [...before].some(u => !watched[l.id].has(u)))
+          store.set(STORE_PREFIX + l.id, [...watched[l.id]]); });
       deletedMarks = merged.mDeleted; markedMeta = merged.mMarked;
       ratings = merged.mRatings; ratingsMeta = merged.mRatingsMeta;
       persistMeta();
@@ -1284,9 +1286,9 @@ async function pushRatingAggregate(en, value){
   }catch(e){ /* aggregate write failed (rules) — own rating is already saved */ }
 }
 function rateTitle(en, value, fromDlgUid){
-  localVersion++;
   if(!isWatchedAnywhere(en)){ toast('סמן כנצפה קודם, ורק אז אפשר לדרג'); return; }
   if(!cloudUser){ toast('כדי לדרג צריך להתחבר עם Google'); signInGoogle(); return; }
+  localVersion++;
   ratings[en] = value; ratingsMeta[en] = Date.now(); saveRatings();
   renderAll();
   if(fromDlgUid && $('#dlg').open) openDlg(fromDlgUid);
@@ -1529,9 +1531,14 @@ window.addEventListener('storage', e => {
   const key = e.key.slice(STORE_PREFIX.length);
   const list = DATA.find(l => l.id === key);
   if(list){
-    const converted = new Set();
-    store.get(e.key).forEach(u => { const c = convertUid(list.id, u); if(c && !(deletedMarks[c] && deletedMarks[c] >= (markedMeta[c] || 0))) converted.add(c); });
-    watched[list.id] = converted; renderAll(); return;
+    /* Union, not replace: a concurrent mark in this tab must survive the
+       other tab's write. Unmarks still propagate via the deleted tombstone. */
+    const mergedSet = new Set(watched[list.id]);
+    store.get(e.key).forEach(u => { const c = convertUid(list.id, u); if(c) mergedSet.add(c); });
+    mergedSet.forEach(c => { if(deletedMarks[c] && deletedMarks[c] >= (markedMeta[c] || 0)) mergedSet.delete(c); });
+    watched[list.id] = mergedSet;
+    localVersion++; queueCloudSave();
+    renderAll(); return;
   }
   if(key === 'deleted' || key === 'markedMeta'){
     try{ const r = JSON.parse(e.newValue || '{}');
@@ -1542,10 +1549,12 @@ window.addEventListener('storage', e => {
     DATA.forEach(l => watched[l.id].forEach(uid => {
       if(deletedMarks[uid] && deletedMarks[uid] >= (markedMeta[uid] || 0)) watched[l.id].delete(uid);
     }));
+    localVersion++; queueCloudSave();
     renderAll(); return;
   }
   if(key === 'ratings' || key === 'ratingsMeta'){
     try{ const r = JSON.parse(e.newValue || '{}'); if(r && typeof r === 'object' && !Array.isArray(r)){ if(key === 'ratings') ratings = r; else ratingsMeta = r; } }catch(_){}
+    localVersion++; queueCloudSave();
     renderAll(); return;
   }
   if(key === 'activeTab' && DATA.some(l => l.id === e.newValue) && e.newValue !== state.list){
