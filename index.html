@@ -715,7 +715,8 @@ const DRIVE_LINKS = {
  'Agents of S.H.I.E.L.D. Season 4':'https://drive.google.com/file/d/19J5iGgljKuvXfvv9JEJyYVHwY_BXl80/view?usp=drivesdk',
  'Agents of S.H.I.E.L.D. Season 5':'https://drive.google.com/drive/folders/194qPxqJYAbBSIpZ5BPjM8NwC0OPsqV7c',
  'Agents of S.H.I.E.L.D. Season 6':'https://drive.google.com/drive/folders/1EaGr4RVMMFysudaTuHkicYo1lHfTpo6W',
- 'Agents of S.H.I.E.L.D. Season 7':'https://drive.google.com/drive/folders/1TYm4WBSHBEV3WlYhUR6IDAGZJu1MsYax'
+ 'Agents of S.H.I.E.L.D. Season 7':'https://drive.google.com/drive/folders/1TYm4WBSHBEV3WlYhUR6IDAGZJu1MsYax',
+ 'Avengers: Doomsday':'https://drive.google.com/file/d/1UWueELw2vA_RLoAv1IzZAc2kIAyAqVBc/view?usp=drivesdk'
 };
 function driveBtn(it, cls){ const u = DRIVE_LINKS[it.en]; return u ? `<a class="${cls||'drive-btn'}" data-drive href="${esc(u)}" target="_blank" rel="noopener">▶ צפה בדרייב</a>` : ''; }
 
@@ -1202,7 +1203,9 @@ const ESSENTIAL = [
   {en:'Logan', note:'הסיום של וולברין — חשוב לפני דדפול ווולברין'},
   {en:'Deadpool', note:'ההיכרות עם דדפול'},
   {en:'Deadpool 2', note:'ההופעה הראשונה של כייבל ודומינו'},
-  {en:'Deadpool & Wolverine', note:'מחבר את האקס־מן והדדפול ל־MCU'}]}
+  {en:'Deadpool & Wolverine', note:'מחבר את האקס־מן והדדפול ל־MCU'}]},
+ { label:'הסרט עצמו', items:[
+  {en:'Avengers: Doomsday', note:'הנוקמים: יום הדין — הסרט שכל הרשימה מכינה אליו'}]}
 ];
 const MUST_EN = new Set(ESSENTIAL.flatMap(g => g.items.filter(i => i.must).map(i => i.en)));
 function findTitle(en){ for(const l of DATA){ const it = l.titles.find(i => i.en === en); if(it) return {list:l, it}; } return null; }
