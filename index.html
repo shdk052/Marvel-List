@@ -302,7 +302,7 @@ body.menu-open .hamburger span:nth-child(3){transform:translateY(-8px) rotate(-4
 .sp-note{text-align:center;color:var(--muted);font-size:.8rem;margin-top:14px}
 @media (max-width:700px){.sp-grid{grid-template-columns:1fr}.sp-card{padding:24px 18px}}
 
-/* Intro + first-visit tour */
+/* Intro + site tour (button shown while signed out of Google) */
 .intro{background:linear-gradient(135deg,rgba(230,36,41,.14),var(--surface) 55%,rgba(242,184,75,.08));border:1px solid var(--line);border-radius:18px;padding:20px 24px;margin-block:14px 4px}
 .intro h2{margin:0;font-family:var(--font-varela);font-size:clamp(1.7rem,4vw,2.3rem);font-weight:400;line-height:1.15}
 .intro .intro-lead{margin:4px 0 6px;font-family:var(--font-varela);font-size:1.05rem;color:var(--gold)}
@@ -734,6 +734,10 @@ let cloudSaveInFlight = false, cloudSavePending = false, localVersion = 0;
 function renderAuth(){
   const banner = document.getElementById('googleBanner');
   if(banner) banner.hidden = !(authKnown && !cloudUser);
+  /* Tour button: shown whenever signed out of Google, hidden when signed in.
+     ?tour=1 forces it (testing). Hidden until auth state is known, like the banner. */
+  const tourBtn = document.getElementById('tourBtn');
+  if(tourBtn) tourBtn.hidden = !(/[?&]tour=1(?:&|$)/.test(location.search) || (authKnown && !cloudUser));
   const el = document.getElementById('authArea'); if(!el) return;
   if(cloudUser){
     el.innerHTML = `<span class="auth-user">${cloudUser.photoURL?`<img src="${esc(cloudUser.photoURL)}" alt="">`:''}<span>${esc(cloudUser.displayName || cloudUser.email || '')}</span></span><button class="auth-out" id="signOutBtn">התנתק</button>`;
@@ -1594,22 +1598,21 @@ if(!renderSharePage()){
 </script>
 
 <script>
-/* First-visit tour: button shows only until the tour is completed/skipped
-   (localStorage mwl:v1:tourSeen). Visitors who already have marks/ratings
-   from before this feature are not first-timers, so they never see it.
+/* Site tour: the button shows whenever the user is NOT signed in with Google
+   and hides when signed in (renderAuth owns that toggle, incl. sign-in/out
+   changes). Completing/skipping the tour does not hide it while signed out.
    ?tour=1 forces the button, for testing. */
 (function(){
   var KEY='mwl:v1:tourSeen';
   var btn=document.getElementById('tourBtn'); if(!btn) return;
-  function ls(k){ try{return localStorage.getItem(k);}catch(e){return null;} }
-  function hasData(){
-    var keys=['mwl:v1:mcu','mwl:v1:xmen','mwl:v1:defenders','mwl:v1:others','mwl:v1:ratings'];
-    for(var i=0;i<keys.length;i++){ var v=ls(keys[i]); if(v && v!=='[]' && v!=='{}') return true; }
-    return false;
-  }
   var forced=/[?&]tour=1(?:&|$)/.test(location.search);
-  if(!forced && (ls(KEY) || hasData())){ if(!ls(KEY)){ try{localStorage.setItem(KEY,'1');}catch(e){} } return; }
-  btn.hidden=false;
+  /* Initial state before renderAuth runs on auth change: forced, or the Google
+     banner already visible (known signed-out). Otherwise stay hidden. */
+  function syncBtn(){
+    var banner=document.getElementById('googleBanner');
+    btn.hidden = !(forced || (banner && !banner.hidden));
+  }
+  syncBtn();
 
   var blocker=document.getElementById('tourBlocker'), ring=document.getElementById('tourRing'),
       card=document.getElementById('tourCard'), titleEl=document.getElementById('tourTitle'),
@@ -1670,7 +1673,7 @@ if(!renderSharePage()){
     open=false; closeMenu();
     blocker.hidden=true; ring.hidden=true; card.hidden=true;
     try{localStorage.setItem(KEY,'1');}catch(e){}
-    btn.hidden=true;
+    syncBtn(); /* still signed out -> button stays; signed in -> stays hidden */
     if(done && typeof toast==='function') toast('🎉 סיימתם את הסיור — צפייה נעימה!');
     if(lastFocus && lastFocus.focus && !btn.hidden) lastFocus.focus();
   }
