@@ -21,7 +21,7 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"ליסט","alternateName":["Marvel List","סדר צפייה מארוול","רשימת מארוול","ליסט מארוול"],"url":"https://marvel-list.onrender.com/","inLanguage":"he","description":"ליסט מארוול - סדר צפייה במארוול וקישורים לסרטים ולסדרות: כל סרטי וסדרות ה-MCU, אקס-מן, דדפול ודרדוויל לפי הסדר, עם מעקב התקדמות, פוסטרים ודירוגים, וההכנה לדומסדיי.","keywords":"סדר צפייה מארוול, ליסט מארוול, רשימת סרטי מארוול, סרטי מארוול לפי הסדר, MCU, אקס-מן, דדפול, דרדוויל, המגינים, דומסדיי"}</script>
 <!-- Google Analytics GA4: רשימת מארוול -->
 <script>
-(function(){var GA_MEASUREMENT_ID='G-F56V949Y8Z';if(!/^G-[A-Z0-9]{6,}$/.test(GA_MEASUREMENT_ID))return;var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+GA_MEASUREMENT_ID;document.head.appendChild(s);window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}window.gtag=gtag;gtag('js',new Date());gtag('config',GA_MEASUREMENT_ID,{anonymize_ip:true,page_location:location.origin+location.pathname});})();
+(function(){var GA_MEASUREMENT_ID='G-F56V949Y8Z';if(!/^G-[A-Z0-9]{6,}$/.test(GA_MEASUREMENT_ID))return;var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+GA_MEASUREMENT_ID;document.head.appendChild(s);window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}window.gtag=gtag;gtag('js',new Date());gtag('config',GA_MEASUREMENT_ID,{anonymize_ip:true,page_location:location.origin+location.pathname,page_title:'ליסט מארוול'});})();
 </script>
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
@@ -732,6 +732,10 @@ const FIREBASE_CONFIG = {
   appId: "1:139154189161:web:cd1c7b575dceae3cd02bf8"
 };
 let cloudUser = null, cloudDb = null, cloudSaveTimer = null, authKnown = false;
+/* Clamp timestamps from cloud/import/storage to now+5min: a future-dated
+   tombstone/mark/rating (wrong device clock, edited backup) would otherwise
+   win every merge forever and make that title impossible to (un)mark. */
+function clampTs(ts){ return Math.min(ts, Date.now() + 5*60*1000); }
 let cloudSaveInFlight = false, cloudSavePending = false, localVersion = 0;
 function renderAuth(){
   const banner = document.getElementById('googleBanner');
@@ -788,11 +792,11 @@ async function doCloudSave(uid){
       const numMap = o => (o && typeof o === 'object' && !Array.isArray(o)) ? o : {};
       const mDeleted = {...deletedMarks};
       Object.entries(numMap(d.deleted)).forEach(([k,ts]) => {
-        if(typeof ts === 'number' && isFinite(ts) && ts > (mDeleted[k] || 0)) mDeleted[k] = ts;
+        if(typeof ts === 'number' && isFinite(ts) && clampTs(ts) > (mDeleted[k] || 0)) mDeleted[k] = clampTs(ts);
       });
       const mMarked = {...markedMeta};
       Object.entries(numMap(d.markedMeta)).forEach(([k,ts]) => {
-        if(typeof ts === 'number' && isFinite(ts) && ts > (mMarked[k] || 0)) mMarked[k] = ts;
+        if(typeof ts === 'number' && isFinite(ts) && clampTs(ts) > (mMarked[k] || 0)) mMarked[k] = clampTs(ts);
       });
       Object.keys(mDeleted).forEach(k => { if((mMarked[k] || 0) > mDeleted[k]) delete mDeleted[k]; });
       Object.keys(mMarked).forEach(k => { if(mDeleted[k] && mDeleted[k] >= mMarked[k]) delete mMarked[k]; });
@@ -806,8 +810,9 @@ async function doCloudSave(uid){
       const mRatings = {...ratings}, mRatingsMeta = {...ratingsMeta};
       const cm = numMap(d.ratingsMeta);
       Object.entries(numMap(d.ratings)).forEach(([en,v]) => {
-        if(Number.isInteger(v) && v>=1 && v<=5 && (cm[en] || 0) >= (mRatingsMeta[en] || 0)){
-          mRatings[en] = v; if(cm[en]) mRatingsMeta[en] = cm[en];
+        const cts = clampTs(cm[en] || 0);
+        if(Number.isInteger(v) && v>=1 && v<=5 && cts >= (mRatingsMeta[en] || 0)){
+          mRatings[en] = v; if(cm[en]) mRatingsMeta[en] = cts;
         }
       });
       const data = { activeTab: state.list, updatedAt: serverTimestamp(),
@@ -852,12 +857,12 @@ async function initCloud(){
           /* Tombstones first: a title unmarked on another device must stay unmarked. */
           if(d.deleted && typeof d.deleted === 'object' && !Array.isArray(d.deleted)){
             Object.entries(d.deleted).forEach(([uid, ts]) => {
-              if(typeof ts === 'number' && isFinite(ts) && ts > (deletedMarks[uid] || 0)) deletedMarks[uid] = ts;
+              if(typeof ts === 'number' && isFinite(ts) && clampTs(ts) > (deletedMarks[uid] || 0)) deletedMarks[uid] = clampTs(ts);
             });
           }
           if(d.markedMeta && typeof d.markedMeta === 'object' && !Array.isArray(d.markedMeta)){
             Object.entries(d.markedMeta).forEach(([uid, ts]) => {
-              if(typeof ts === 'number' && isFinite(ts) && ts > (markedMeta[uid] || 0)) markedMeta[uid] = ts;
+              if(typeof ts === 'number' && isFinite(ts) && clampTs(ts) > (markedMeta[uid] || 0)) markedMeta[uid] = clampTs(ts);
             });
           }
           Object.keys(deletedMarks).forEach(uid => { if((markedMeta[uid] || 0) > deletedMarks[uid]) delete deletedMarks[uid]; });
@@ -871,8 +876,9 @@ async function initCloud(){
           if(d.ratings && typeof d.ratings === 'object' && !Array.isArray(d.ratings)){
             const cm = (d.ratingsMeta && typeof d.ratingsMeta === 'object' && !Array.isArray(d.ratingsMeta)) ? d.ratingsMeta : {};
             Object.entries(d.ratings).forEach(([en,v]) => {
-              if(Number.isInteger(v) && v>=1 && v<=5 && (cm[en] || 0) >= (ratingsMeta[en] || 0)){
-                ratings[en] = v; if(cm[en]) ratingsMeta[en] = cm[en];
+              const cts = clampTs(cm[en] || 0);
+              if(Number.isInteger(v) && v>=1 && v<=5 && cts >= (ratingsMeta[en] || 0)){
+                ratings[en] = v; if(cm[en]) ratingsMeta[en] = cts;
               }
             });
             saveRatings();
@@ -932,14 +938,14 @@ function loadActiveTab(){ try{ return localStorage.getItem(STORE_PREFIX + 'activ
 
 /* Load a JSON object from localStorage, backing up corrupt values under
    :corrupt (like store.get) instead of silently overwriting them later. */
-function loadObj(key, valid){
+function loadObj(key, valid, clamp){
   try{
     const raw = localStorage.getItem(STORE_PREFIX + key);
     if(!raw) return {};
     const r = JSON.parse(raw);
     if(!r || typeof r !== 'object' || Array.isArray(r)) throw new Error('bad');
     const out = {};
-    Object.entries(r).forEach(([k,v]) => { if(valid(v)) out[k] = v; });
+    Object.entries(r).forEach(([k,v]) => { if(valid(v)) out[k] = clamp ? clampTs(v) : v; });
     return out;
   }catch(e){
     try{ const raw = localStorage.getItem(STORE_PREFIX + key);
@@ -951,13 +957,13 @@ function loadObj(key, valid){
 const isTs = v => typeof v === 'number' && isFinite(v) && v > 0;
 /* Own ratings {en:1-5}, keyed by English title so duplicates across tabs share one rating. */
 let ratings = loadObj('ratings', v => Number.isInteger(v) && v >= 1 && v <= 5);
-let ratingsMeta = loadObj('ratingsMeta', isTs);
+let ratingsMeta = loadObj('ratingsMeta', isTs, true);
 /* Tombstones {uid: timestamp} for unmarked titles, so deletions propagate
    through cloud sync instead of being resurrected by another device's copy.
    markedMeta {uid: timestamp} records when a title was (re)marked, so a
    re-mark newer than the tombstone wins over it. */
-let deletedMarks = loadObj('deleted', isTs);
-let markedMeta = loadObj('markedMeta', isTs);
+let deletedMarks = loadObj('deleted', isTs, true);
+let markedMeta = loadObj('markedMeta', isTs, true);
 function persistMeta(){
   try{
     localStorage.setItem(STORE_PREFIX + 'ratings', JSON.stringify(ratings));
@@ -1325,12 +1331,12 @@ async function importBackup(file){
     localVersion++;
     if(data.markedMeta){
       Object.entries(data.markedMeta).forEach(([uid, ts]) => {
-        if(typeof ts === 'number' && isFinite(ts) && ts > (markedMeta[uid] || 0)) markedMeta[uid] = ts;
+        if(typeof ts === 'number' && isFinite(ts) && clampTs(ts) > (markedMeta[uid] || 0)) markedMeta[uid] = clampTs(ts);
       });
     }
     if(data.deleted){
       Object.entries(data.deleted).forEach(([uid, ts]) => {
-        if(typeof ts === 'number' && ts > (deletedMarks[uid] || 0)) deletedMarks[uid] = ts;
+        if(typeof ts === 'number' && isFinite(ts) && clampTs(ts) > (deletedMarks[uid] || 0)) deletedMarks[uid] = clampTs(ts);
       });
       DATA.forEach(l => watched[l.id].forEach(uid => {
         if(deletedMarks[uid] && deletedMarks[uid] >= (markedMeta[uid] || 0)){ watched[l.id].delete(uid); delete markedMeta[uid]; }
@@ -1349,8 +1355,9 @@ async function importBackup(file){
     if(data.ratings){
       const im = (data.ratingsMeta && typeof data.ratingsMeta === 'object' && !Array.isArray(data.ratingsMeta)) ? data.ratingsMeta : {};
       Object.entries(data.ratings).forEach(([en,v]) => {
-        if(Number.isInteger(v) && v>=1 && v<=5 && (im[en] || 0) >= (ratingsMeta[en] || 0)){
-          ratings[en] = v; if(im[en]) ratingsMeta[en] = im[en];
+        const cts = clampTs(im[en] || 0);
+        if(Number.isInteger(v) && v>=1 && v<=5 && cts >= (ratingsMeta[en] || 0)){
+          ratings[en] = v; if(im[en]) ratingsMeta[en] = cts;
         }
       });
       saveRatings();
@@ -1543,7 +1550,7 @@ window.addEventListener('storage', e => {
   if(key === 'deleted' || key === 'markedMeta'){
     try{ const r = JSON.parse(e.newValue || '{}');
       if(r && typeof r === 'object' && !Array.isArray(r)){
-        const clean = {}; Object.entries(r).forEach(([k,v]) => { if(isTs(v)) clean[k] = v; });
+        const clean = {}; Object.entries(r).forEach(([k,v]) => { if(isTs(v)) clean[k] = clampTs(v); });
         if(key === 'deleted') deletedMarks = clean; else markedMeta = clean;
       } }catch(_){}
     DATA.forEach(l => watched[l.id].forEach(uid => {
